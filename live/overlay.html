@@ -1250,7 +1250,6 @@ function frame(now){
   }
   const eventArt=typeof treasureState!=='undefined'&&treasureState?.phase&&treasureState.phase!=='idle'?A.grove:typeof treeState!=='undefined'&&treeState?.phase&&treeState.phase!=='idle'?A.garden:null;
   if(eventArt?.naturalWidth)ctx.drawImage(eventArt,0,0,1080,1920);
-  else if (typeof drawShekkMainMap==='function') drawShekkMainMap(ctx,A,dt);
   else if (A.hall.naturalWidth&&!winterMain) ctx.drawImage(A.hall,0,0,1080,1920);
   // V13.34.2: static Thiên Cung artwork; no extra full-screen ambient pass.
   // light: halo pulse (legacy drawing disabled for Thiên Cung)
