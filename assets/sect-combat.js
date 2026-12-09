@@ -1,3 +1,98 @@
+// === SHEKK 4K (3840x2160) 10-ISLAND MAP & FREE ZOOM/PAN CAMERA ===
+const shekk10IslandsMapImage=new Image();
+shekk10IslandsMapImage.src=new URL('shekk-10-islands-map.jpg',document.currentScript?.src||location.href).href;
+const SHEKK_MAP_W=3840,SHEKK_MAP_H=2160;
+const SHEKK_CENTER_SANCTUARY={id:0,name:'Chánh Điện Tịnh Tâm',nx:0.500,ny:0.525,rx:0.185,ry:0.145};
+const SHEKK_BOSS_ISLANDS=[
+ {tier:1,bossName:'Huyền Thạch Hộ Vệ',islandName:'Đảo Thác Thủy Xa',nx:0.606,ny:0.919,bridge:{nx:0.592,ny:0.725}},
+ {tier:2,bossName:'Lôi Đình Bạch Hổ',islandName:'Đảo Võ Đài Cổ',nx:0.361,ny:0.919,bridge:{nx:0.398,ny:0.725}},
+ {tier:3,bossName:'Bích Lân Xà Vương',islandName:'Đảo Trúc Lâm Bích Đàm',nx:0.822,ny:0.330,bridge:{nx:0.735,ny:0.375}},
+ {tier:4,bossName:'Xích Diễm Phượng Hoàng',islandName:'Đảo Hỏa Diệm Sơn',nx:0.376,ny:0.172,bridge:{nx:0.310,ny:0.240}},
+ {tier:5,bossName:'U Minh Ma Tướng',islandName:'Đảo Tử Tinh U Động',nx:0.785,ny:0.860,bridge:{nx:0.715,ny:0.695}},
+ {tier:6,bossName:'Hàn Băng Long Vương',islandName:'Đảo Băng Đỉnh',nx:0.644,ny:0.192,bridge:{nx:0.710,ny:0.250}},
+ {tier:7,bossName:'Cửu Vĩ Hồ Hậu',islandName:'Đảo Đào Hoa',nx:0.178,ny:0.298,bridge:{nx:0.268,ny:0.375}},
+ {tier:8,bossName:'Thái Cổ Kiếm Tôn',islandName:'Đảo Bia Đá Cổ',nx:0.904,ny:0.635,bridge:{nx:0.768,ny:0.545}},
+ {tier:9,bossName:'Tử Diễm Hắc Kỳ Lân',islandName:'Đảo Hoàng Mai Đình',nx:0.164,ny:0.827,bridge:{nx:0.262,ny:0.680}},
+ {tier:10,bossName:'Vô Thượng Thiên Ma Đế',islandName:'Đảo Huyết Phong Cổ Điện',nx:0.112,ny:0.535,bridge:{nx:0.228,ny:0.530}}
+];
+function getShekkIslandForBoss(bossTierOrName){
+ if(typeof bossTierOrName==='number')return SHEKK_BOSS_ISLANDS.find(b=>b.tier===bossTierOrName)||SHEKK_BOSS_ISLANDS[0];
+ const clean=String(bossTierOrName||'').trim().toLowerCase();
+ return SHEKK_BOSS_ISLANDS.find(b=>b.bossName.toLowerCase()===clean)||SHEKK_BOSS_ISLANDS[0];
+}
+function getBossCanvasPos(bossTierOrName,w=SHEKK_MAP_W,h=SHEKK_MAP_H){
+ const isl=getShekkIslandForBoss(bossTierOrName);
+ return {x:isl.nx*w,y:isl.ny*h,island:isl};
+}
+function getCenterSpawnPos(index=0,w=SHEKK_MAP_W,h=SHEKK_MAP_H){
+ const angle=index*2.39996,r=0.03+(index%5)*0.025;
+ return {x:(SHEKK_CENTER_SANCTUARY.nx+Math.cos(angle)*r)*w,y:(SHEKK_CENTER_SANCTUARY.ny+Math.sin(angle)*r*0.72)*h};
+}
+function nextBridgeWaypoint(fromX,fromY,bossTierOrName,w=SHEKK_MAP_W,h=SHEKK_MAP_H){
+ const isl=getShekkIslandForBoss(bossTierOrName);
+ const target={x:isl.nx*w,y:isl.ny*h},bridge={x:isl.bridge.nx*w,y:isl.bridge.ny*h};
+ const distToTarget=Math.hypot(target.x-fromX,target.y-fromY);
+ const distToBridge=Math.hypot(bridge.x-fromX,bridge.y-fromY);
+ const bridgeToTarget=Math.hypot(target.x-bridge.x,target.y-bridge.y);
+ if(distToTarget>bridgeToTarget+36&&distToBridge>32)return bridge;
+ return target;
+}
+class ShekkMapCamera{
+ constructor(canvas,{mapWidth=SHEKK_MAP_W,mapHeight=SHEKK_MAP_H,viewW=1080,viewH=1460,offsetX=0,offsetY=180,minZoom,maxZoom=2.8}={}){
+  this.canvas=canvas;this.MW=mapWidth;this.MH=mapHeight;this.W=viewW;this.H=viewH;this.ox=offsetX;this.oy=offsetY;
+  this.minZoom=minZoom??Math.min(this.W/this.MW,this.H/this.MH);this.maxZoom=maxZoom;
+  this.x=this.MW*SHEKK_CENTER_SANCTUARY.nx;this.y=this.MH*SHEKK_CENTER_SANCTUARY.ny;
+  this.zoom=Math.max(this.minZoom,0.68);this.tx=this.x;this.ty=this.y;this.tz=this.zoom;
+  this._bindControls();
+ }
+ clampTarget(){
+  const hw=Math.min(this.MW/2,this.W/this.tz/2),hh=Math.min(this.MH/2,this.H/this.tz/2);
+  this.tx=Math.max(hw,Math.min(this.MW-hw,this.tx));
+  this.ty=Math.max(hh,Math.min(this.MH-hh,this.ty));
+ }
+ zoomAt(factor,screenX,screenY){
+  const prevZ=this.tz,nextZ=Math.max(this.minZoom,Math.min(this.maxZoom,prevZ*factor));
+  const vx=screenX-this.ox,vy=screenY-this.oy;
+  const wx=(vx-this.W/2)/prevZ+this.tx,wy=(vy-this.H/2)/prevZ+this.ty;
+  this.tz=nextZ;this.tx=wx-(vx-this.W/2)/nextZ;this.ty=wy-(vy-this.H/2)/nextZ;this.clampTarget();
+ }
+ panBy(dxScreen,dyScreen){this.tx-=dxScreen/this.tz;this.ty-=dyScreen/this.tz;this.clampTarget();}
+ focusCenter(zoom=0.68){this.tx=this.MW*SHEKK_CENTER_SANCTUARY.nx;this.ty=this.MH*SHEKK_CENTER_SANCTUARY.ny;this.tz=Math.max(this.minZoom,Math.min(this.maxZoom,zoom));this.clampTarget();}
+ focusIsland(bossTierOrName,zoom=1.15){const pos=getBossCanvasPos(bossTierOrName,this.MW,this.MH);this.tx=pos.x;this.ty=pos.y;this.tz=Math.max(this.minZoom,Math.min(this.maxZoom,zoom));this.clampTarget();}
+ update(dt=0.016){const k=1-Math.exp(-Math.max(0,dt)/0.1);this.x+=(this.tx-this.x)*k;this.y+=(this.ty-this.y)*k;this.zoom+=(this.tz-this.zoom)*k;}
+ worldToScreen(wx,wy){return{x:(wx-this.x)*this.zoom+this.ox+this.W/2,y:(wy-this.y)*this.zoom+this.oy+this.H/2};}
+ screenToWorld(sx,sy){return{x:(sx-this.ox-this.W/2)/this.zoom+this.x,y:(sy-this.oy-this.H/2)/this.zoom+this.y};}
+ _bindControls(){
+  const el=this.canvas;if(!el||typeof el.addEventListener!=='function'||el._shekkCamBound)return;
+  el._shekkCamBound=true;const pts=new Map();let lastPinch=0;
+  if(el.style){el.style.touchAction='none';el.style.cursor='grab';}
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture?.(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPinch=0;if(el.style)el.style.cursor='grabbing';});
+  el.addEventListener('pointermove',e=>{
+   const p=pts.get(e.pointerId);if(!p)return;
+   const rect=el.getBoundingClientRect?.()||{left:0,top:0,width:1080,height:1920};
+   const scaleX=(el.width||1080)/(rect.width||1080);
+   if(pts.size===1)this.panBy((e.clientX-p.x)*scaleX,(e.clientY-p.y)*scaleX);
+   p.x=e.clientX;p.y=e.clientY;
+   if(pts.size===2){
+    const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(lastPinch)this.zoomAt(d/lastPinch,((a.x+b.x)/2-rect.left)*scaleX,((a.y+b.y)/2-rect.top)*scaleX);
+    lastPinch=d;
+   }
+  });
+  const up=e=>{pts.delete(e.pointerId);lastPinch=0;if(el.style)el.style.cursor='grab';};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{
+   e.preventDefault();
+   const rect=el.getBoundingClientRect?.()||{left:0,top:0,width:1080,height:1920};
+   const sx=(e.clientX-rect.left)*((el.width||1080)/(rect.width||1080));
+   const sy=(e.clientY-rect.top)*((el.height||1920)/(rect.height||1920));
+   this.zoomAt(e.deltaY>0?0.9:1.11,sx,sy);
+  },{passive:false});
+  el.addEventListener('dblclick',()=>this.focusCenter());
+ }
+}
+globalThis.SHEKK_10_ISLANDS_MAP={MAP_WIDTH:SHEKK_MAP_W,MAP_HEIGHT:SHEKK_MAP_H,CENTER_SANCTUARY:SHEKK_CENTER_SANCTUARY,BOSS_ISLANDS:SHEKK_BOSS_ISLANDS,getIslandForBoss:getShekkIslandForBoss,getBossCanvasPos,getCenterSpawnPos,nextBridgeWaypoint,ShekkMapCamera};
+
 const classMotionSkillAtlas=new Image();classMotionSkillAtlas.src=new URL('survival-four-skills-atlas.png',document.currentScript.src).href;
 const bossTransitionAtlas=new Image();bossTransitionAtlas.src=new URL('boss-transition-sprites.png',document.currentScript.src).href;
 const sectWalkAtlas=new Image();sectWalkAtlas.src=new URL('chibi-walk-4-he-phai.png',document.currentScript.src).href;
@@ -72,10 +167,13 @@ function stopSectCombat(){
 function drawSectCombat(ctx,A,people,now,dt){
  const b=sectCombat;updateBossDeparture();if(!b.active)return;people=[...people].filter(v=>b.memberIds?.has(v.id));
  const perf=bossPerformanceProfile(Math.max(b.actors?.length||0,people.length||0));b.visualScale=perf.visualScale;
+ if(!b._mapCam&&ctx?.canvas)b._mapCam=new ShekkMapCamera(ctx.canvas,{mapWidth:SHEKK_MAP_W,mapHeight:SHEKK_MAP_H,viewW:1080,viewH:1460,offsetX:0,offsetY:180,minZoom:0.28125,maxZoom:2.8});
+ const cam=b._mapCam;if(cam)cam.update(dt);
+ const bossPos=getBossCanvasPos(b.floor||b.bossName,SHEKK_MAP_W,SHEKK_MAP_H);
+ const camera=bossCameraView(now);ctx.save();ctx.fillStyle='#121826';ctx.fillRect(0,0,1080,1920);ctx.beginPath();ctx.rect(0,180,1080,1460);ctx.clip();
+ if(cam){ctx.translate(cam.ox+cam.W/2,cam.oy+cam.H/2);ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);}
  drawBossArena(ctx,now,A);
- const camera=bossCameraView(now);ctx.save();ctx.beginPath();ctx.rect(0,180,1080,1460);ctx.clip();
- if(camera.zoom>1.001){ctx.translate(540,1050);ctx.scale(camera.zoom,camera.zoom);ctx.translate(-540,-camera.y);drawBossArena(ctx,now,A);}
- drawBossAtmosphere(ctx,b,now,perf,camera);drawAnimatedFloorBoss(ctx,b,now);drawBossTransition(ctx,b,now);
+ drawBossAtmosphere(ctx,b,now,perf,camera,bossPos);drawAnimatedFloorBoss(ctx,b,now,bossPos);drawBossTransition(ctx,b,now,bossPos);
  const playerLabels=[],list=[...people];
  // Place the pre-impact sprites behind player sprites; avoid hiding names and HP.
  drawBossV5SpriteWarning(ctx,b,list,Date.now(),perf);for(const v of b.actors)if(!list.includes(v)){v._combatActive=false;delete v._battle;}b.actors=list;
@@ -86,16 +184,15 @@ function drawSectCombat(ctx,A,people,now,dt){
  if(b.skillBursts?.length>perf.maxBursts)b.skillBursts.splice(0,b.skillBursts.length-perf.maxBursts);
  list.forEach((v,i)=>{
   v._combatActive=true;const fighter=b.fighters?.get(v.id),knockedOut=fighter?.hp===0;
-  const columns=8,row=Math.floor(i/columns),col=i%columns,rows=Math.ceil(list.length/columns),seed=i*2.399;
-  const plan=typeof bossAITarget==='function'?bossAITarget(v,i,list.length,now):{x:100+col*125,y:810+(row/Math.max(1,rows-1))*710,pace:1};
-  const tx=plan.x,ty=plan.y;
-  if(!v._battle)v._battle={x:Number.isFinite(v.x)?v.x:tx,y:Number.isFinite(v.y)?v.y:ty,next:now+200+(i%12)*130};
+  if(!v._battle){const sp=getCenterSpawnPos(i,SHEKK_MAP_W,SHEKK_MAP_H);v._battle={x:sp.x,y:sp.y,next:now+200+(i%12)*130};}
   const a=v._battle;
-  if(!Number.isFinite(a.moveAt)||now>=a.moveAt){const step=Math.floor(now/3400)+i;a.targetX=Math.max(65,Math.min(1015,tx+Math.sin(step*2.399)*65));a.targetY=Math.max(810,Math.min(1550,ty+Math.cos(step*1.73)*55));a.moveAt=now+2600+(i%7)*170;}
+  const plan=typeof bossAITarget==='function'?bossAITarget(v,i,list.length,now,b.floor||b.bossName,a):{x:bossPos.x+Math.cos(i*2.399)*180,y:bossPos.y+Math.sin(i*2.399)*110,pace:1};
+  const tx=plan.x,ty=plan.y;
+  if(!Number.isFinite(a.moveAt)||now>=a.moveAt){const step=Math.floor(now/3400)+i;a.targetX=Math.max(120,Math.min(SHEKK_MAP_W-120,tx+Math.sin(step*2.399)*55));a.targetY=Math.max(120,Math.min(SHEKK_MAP_H-120,ty+Math.cos(step*1.73)*45));a.moveAt=now+1200+(i%7)*140;}
   const warning=typeof bossAIAvoidWarning==='function'?bossAIAvoidWarning(a,b.telegraphs,b.telegraphEndsAt,Date.now(),v.id):null;
   const goal=warning||{x:a.targetX,y:a.targetY};
   const attacking=sectAttackFrame(v,now)>0;let dx=goal.x-a.x,dy=goal.y-a.y,distance=Math.hypot(dx,dy);a.moving=!knockedOut&&!reduced&&(!attacking||warning)&&b.phase!=='result'&&distance>3;
-  if(a.moving){const travel=Math.min(distance,Math.max(0,dt)*(70+(i%5)*9)*(plan.pace||1)*(warning?2.5:1));a.x+=dx/distance*travel;a.y+=dy/distance*travel;a.facing=dx>=0?1:-1;}
+  if(a.moving){const travel=Math.min(distance,Math.max(0,dt)*(150+(i%5)*14)*(plan.pace||1)*(warning?2.5:1));a.x+=dx/distance*travel;a.y+=dy/distance*travel;a.facing=dx>=0?1:-1;}
   // Real dodge feedback depends on server roll, not visual movement alone.
   a.confirmedDodge=Number(fighter?.lastDodgedAt)||0;
 
@@ -104,37 +201,38 @@ function drawSectCombat(ctx,A,people,now,dt){
   if(!knockedOut&&b.phase!=='result'&&f===3&&!a.fired){
    a.fired=true;globalThis.SECT_PHAP_BAO_FX?.attack(v,now);a.castCount=(a.castCount||0)+1;const ultimate=a.castCount%5===0;playSectSkillSound(kind,'cast');
    if(perf.allowHeavy||i%2===0)addClassSkillBurst(b,kind,a.x,a.y-97.5,'cast');
-   if(perf.allowHeavy||b.shots.length<perf.maxShots)b.shots.push({x:a.x,y:a.y-97.5,sx:a.x,sy:a.y-97.5,tx:540+Math.sin(i*2.4)*55,ty:680+Math.cos(i*1.7)*45,t:0,kind,ultimate,damage:SECT_EQUIPMENT.combat(v).damage});
+   if(perf.allowHeavy||b.shots.length<perf.maxShots)b.shots.push({x:a.x,y:a.y-97.5,sx:a.x,sy:a.y-97.5,tx:bossPos.x+Math.sin(i*2.4)*55,ty:bossPos.y-170+Math.cos(i*1.7)*45,t:0,kind,ultimate,damage:SECT_EQUIPMENT.combat(v).damage});
   }
   const baseScale=list.length>64?.25:list.length>32?.30:.38,scale=baseScale*1.5,labelLift=260*(scale-baseScale),lean=!reduced&&f===3?18:0;
-  ctx.save();if(knockedOut)ctx.globalAlpha=.28;ctx.translate(a.x+(540>a.x?lean:-lean),a.y);if(a.moving?a.facing<0:a.x>540)ctx.scale(-1,1);ctx.rotate(reduced?0:f===2?-.06:f===3?.08:0);
+  ctx.save();if(knockedOut)ctx.globalAlpha=.28;ctx.translate(a.x+(bossPos.x>a.x?lean:-lean),a.y);if(a.moving?a.facing<0:a.x>bossPos.x)ctx.scale(-1,1);ctx.rotate(reduced?0:f===2?-.06:f===3?.08:0);
   globalThis.SECT_DI_HOA_ART?.draw(ctx,v,0,0,scale,now);
   drawEquipmentSetAura(ctx,v,0,0,scale,'back');drawSectWings(ctx,v,0,0,scale,1,f||1);
   drawWithEquipmentSetGlow(ctx,v,scale,()=>{if(a.moving){drawSectWalk(ctx,im,now,0,0,scale,i);}else drawSectArt(ctx,sectMotionArt({...im,_frame:f||1},v,now),0,reduced?0:Math.sin(now/180+i)*2,scale);});drawEquipmentSetAura(ctx,v,0,0,scale,'front');if(typeof drawSectPhapBao==='function')drawSectPhapBao(ctx,v,95*scale,-150*scale,now,Math.min(1,scale*2));globalThis.SECT_LINH_SUNG_ART?.draw(ctx,v,0,0,scale,now);
   if(fighter?.lastLinhSungHealAt&&now-fighter.lastLinhSungHealAt<1300&&fighter.lastLinhSungHeal>0){ctx.save();ctx.globalAlpha*=Math.max(0,1-(now-fighter.lastLinhSungHealAt)/1300);ctx.font='bold '+Math.max(12,Math.round(34*scale))+'px "TienMon VN",sans-serif';ctx.textAlign='center';ctx.strokeStyle='#032017';ctx.lineWidth=4;ctx.fillStyle='#76ffb1';const text='+'+fighter.lastLinhSungHeal+' HP';const yy=-210*scale-(now-fighter.lastLinhSungHealAt)*.01;ctx.strokeText(text,0,yy);ctx.fillText(text,0,yy);ctx.restore();}ctx.restore();
   if(a.confirmedDodge>0&&Date.now()-a.confirmedDodge<1150){ctx.save();ctx.font='900 21px "TienMon VN",sans-serif';ctx.textAlign='center';ctx.strokeStyle='#042019';ctx.lineWidth=4;ctx.fillStyle='#72ffc6';ctx.strokeText('NÉ TRÁNH',a.x,a.y-130-labelLift);ctx.fillText('NÉ TRÁNH',a.x,a.y-130-labelLift);ctx.restore();}
-  const rank=b.leaderboard.findIndex(e=>e.id===v.id)+1;playerLabels.push({v,fighter,rank,x:a.x,y:a.y-90-labelLift});
+  const rank=b.leaderboard.findIndex(e=>e.id===v.id)+1;const lpt=cam?cam.worldToScreen(a.x,a.y-90-labelLift):{x:a.x,y:a.y-90-labelLift};playerLabels.push({v,fighter,rank,x:lpt.x,y:lpt.y});
  });
  updateBossTelegraphs(b,list,Date.now(),perf);drawBossTelegraphs(ctx,b,Date.now(),perf);drawBossSkillImpact(ctx,b,list,Date.now(),perf);
- if(now-b.lastHit<150){ctx.save();ctx.globalAlpha=.10;const g=ctx.createRadialGradient(540,680,15,540,680,170);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d994ff00');ctx.fillStyle=g;ctx.fillRect(370,510,340,340);ctx.restore();}
- for(let i=b.shots.length-1;i>=0;i--){const p=b.shots[i];p.t+=dt;const k=Math.min(1,p.t/.55);p.x=p.sx+((p.tx??540)-p.sx)*k;p.y=p.sy+((p.ty??680)-p.sy)*k;ctx.save();ctx.strokeStyle=combatColors[p.kind];ctx.fillStyle=combatColors[p.kind];ctx.shadowColor=combatColors[p.kind];ctx.shadowBlur=0;ctx.lineWidth=3;ctx.translate(p.x,p.y);ctx.rotate(Math.atan2((p.ty??680)-p.sy,(p.tx??540)-p.sx));
+ if(now-b.lastHit<150){ctx.save();ctx.globalAlpha=.10;const g=ctx.createRadialGradient(bossPos.x,bossPos.y-170,15,bossPos.x,bossPos.y-170,170);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d994ff00');ctx.fillStyle=g;ctx.fillRect(bossPos.x-170,bossPos.y-340,340,340);ctx.restore();}
+ for(let i=b.shots.length-1;i>=0;i--){const p=b.shots[i];p.t+=dt;const k=Math.min(1,p.t/.55);p.x=p.sx+((p.tx??bossPos.x)-p.sx)*k;p.y=p.sy+((p.ty??(bossPos.y-170))-p.sy)*k;ctx.save();ctx.strokeStyle=combatColors[p.kind];ctx.fillStyle=combatColors[p.kind];ctx.shadowColor=combatColors[p.kind];ctx.shadowBlur=0;ctx.lineWidth=3;ctx.translate(p.x,p.y);ctx.rotate(Math.atan2((p.ty??(bossPos.y-170))-p.sy,(p.tx??bossPos.x)-p.sx));
  drawClassImpactFrame(ctx,p.kind,classFxFrame('flight',k,reduced),0,0,reduced?72:80+Math.sin(k*Math.PI)*12,1);ctx.restore();
- if(k===1){if(!b.remote)b.hp=Math.max(0,b.hp-p.damage);b.lastHit=now;playSectSkillSound(p.kind,'impact');if(perf.allowHeavy||i%2===0)addClassSkillBurst(b,p.kind,p.tx??540,p.ty??680,'impact');if(p.ultimate&&perf.allowHeavy)addClassSkillBurst(b,p.kind,p.tx??540,p.ty??680,'ultimate');b.hits.push({t:0,damage:p.damage,color:combatColors[p.kind]});b.shots.splice(i,1);}}
+ if(k===1){if(!b.remote)b.hp=Math.max(0,b.hp-p.damage);b.lastHit=now;playSectSkillSound(p.kind,'impact');if(perf.allowHeavy||i%2===0)addClassSkillBurst(b,p.kind,p.tx??bossPos.x,p.ty??(bossPos.y-170),'impact');if(p.ultimate&&perf.allowHeavy)addClassSkillBurst(b,p.kind,p.tx??bossPos.x,p.ty??(bossPos.y-170),'ultimate');b.hits.push({t:0,damage:p.damage,color:combatColors[p.kind]});b.shots.splice(i,1);}}
  drawClassSkillBursts(ctx,b,dt,reduced||!perf.allowHeavy);
- ctx.save();ctx.textAlign='center';ctx.font='800 26px "TienMon VN",sans-serif';ctx.strokeStyle='#14121e';ctx.lineWidth=4;ctx.lineJoin='round';for(let i=b.hits.length-1;i>=0;i--){const h=b.hits[i];h.t+=dt;ctx.globalAlpha=Math.max(0,1-h.t);const hitText=(h.critical?'BẠO KÍCH  -':'-')+h.damage,hitX=540+Math.sin(i*3)*65,hitY=660-h.t*75;
+ ctx.save();ctx.textAlign='center';ctx.font='800 26px "TienMon VN",sans-serif';ctx.strokeStyle='#14121e';ctx.lineWidth=4;ctx.lineJoin='round';for(let i=b.hits.length-1;i>=0;i--){const h=b.hits[i];h.t+=dt;ctx.globalAlpha=Math.max(0,1-h.t);const hitText=(h.critical?'BẠO KÍCH  -':'-')+h.damage,hitX=bossPos.x+Math.sin(i*3)*65,hitY=(bossPos.y-190)-h.t*75;
  if(h.critical){const tw=ctx.measureText(hitText).width;ctx.fillStyle='rgba(0,0,0,.90)';ctx.beginPath();ctx.roundRect(hitX-tw/2-15,hitY-24,tw+30,43,10);ctx.fill();ctx.strokeStyle='#ff4949';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#ff6767';ctx.strokeStyle='#08090e';ctx.lineWidth=4;}
  else{ctx.fillStyle='#ffffff';ctx.strokeStyle='#14121e';ctx.lineWidth=4;}
  ctx.strokeText(hitText,hitX,hitY);ctx.fillText(hitText,hitX,hitY);if(h.t>1)b.hits.splice(i,1);}ctx.restore();
  ctx.restore();drawAnimatedBossHp(ctx,b,now,dt);drawBossPhaseAnnounce(ctx,b,Date.now(),perf);
- drawBossPlayerLabels(ctx,playerLabels,camera,list.length);drawBossDamageBoard(ctx,b);drawBossResultChest(ctx,b,now,perf);
+ drawBossPlayerLabels(ctx,playerLabels,{zoom:1,y:1050},list.length);drawBossDamageBoard(ctx,b);drawBossResultChest(ctx,b,now,perf);
  if(b.hp===0&&!b.remote){stopSectCombat();}
 }
 
 function drawBossArena(ctx,now,A){
- ctx.save();ctx.fillStyle='#18132c';ctx.fillRect(0,0,1080,1920);
- if(A?.trial?.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(A.trial,0,0,1080,1920);}
- else if(A?.hall?.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(A.hall,0,0,1080,1920);}
- else{ctx.fillStyle='#ead7ff';ctx.font='26px "TienMon VN",sans-serif';ctx.textAlign='center';ctx.fillText('Đang tải sân chính…',540,500);}
+ ctx.save();ctx.fillStyle='#18132c';ctx.fillRect(0,0,SHEKK_MAP_W,SHEKK_MAP_H);
+ if(shekk10IslandsMapImage.complete&&shekk10IslandsMapImage.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shekk10IslandsMapImage,0,0,SHEKK_MAP_W,SHEKK_MAP_H);}
+ else if(A?.trial?.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(A.trial,0,0,SHEKK_MAP_W,SHEKK_MAP_H);}
+ else if(A?.hall?.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(A.hall,0,0,SHEKK_MAP_W,SHEKK_MAP_H);}
+ else{ctx.fillStyle='#ead7ff';ctx.font='36px "TienMon VN",sans-serif';ctx.textAlign='center';ctx.fillText('Đang tải bản đồ 4K 10 đảo Boss…',SHEKK_MAP_W/2,SHEKK_MAP_H/2);}
  ctx.restore();
 }
 
@@ -149,10 +247,10 @@ function bossPerformanceProfile(count){
  return{visualScale:1,maxShots:28,maxHits:16,maxBursts:26,allowHeavy:true,mist:true,warningTargets:4};
 }
 function bossPhaseLevel(b){if(b.bossV5)return Math.max(1,Math.min(3,Number(b.bossPhase)||1));const ratio=b.max>0?Math.max(0,Math.min(1,b.hp/b.max)):1;return ratio<=.30?3:ratio<=.70?2:1;}
-function drawBossAtmosphere(ctx,b,now,perf,camera){
+function drawBossAtmosphere(ctx,b,now,perf,camera,bossPos={x:1920,y:1134}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phase=bossPhaseLevel(b),t=now/1000;
  ctx.save();
- const rune=ctx.createRadialGradient(540,1000,20,540,1000,430);rune.addColorStop(0,'rgba(255,245,225,.18)');rune.addColorStop(.45,phase>=2?'rgba(180,100,255,.14)':'rgba(255,214,160,.12)');rune.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rune;ctx.fillRect(130,580,820,900);
+ const rune=ctx.createRadialGradient(bossPos.x,bossPos.y,20,bossPos.x,bossPos.y,430);rune.addColorStop(0,'rgba(255,245,225,.18)');rune.addColorStop(.45,phase>=2?'rgba(180,100,255,.14)':'rgba(255,214,160,.12)');rune.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rune;ctx.fillRect(bossPos.x-430,bossPos.y-430,860,860);
  if(perf.mist&&!reduced&&perf.allowHeavy){ctx.globalAlpha=.18;for(let i=0;i<4;i++){const y=470+i*265+Math.sin(t*.55+i)*18;ctx.fillStyle=i%2?'rgba(150,180,255,.14)':'rgba(255,255,255,.10)';ctx.beginPath();ctx.ellipse(540+Math.sin(t*.3+i)*120,y,560,64,0,0,Math.PI*2);ctx.fill();}}
  if(phase>=2){const top=ctx.createLinearGradient(0,400,0,1400);top.addColorStop(0,'rgba(95,70,160,.30)');top.addColorStop(.55,'rgba(45,20,90,.08)');top.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=top;ctx.fillRect(0,400,1080,1240);}
  if(phase>=3){ctx.fillStyle='rgba(175,42,84,.13)';ctx.fillRect(0,400,1080,1240);ctx.globalAlpha=.45;ctx.strokeStyle='rgba(244,130,172,.45)';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();const sx=80+i*220+Math.sin(t*1.7+i)*25;ctx.moveTo(sx,410);for(let s=0;s<6;s++)ctx.lineTo(sx+Math.sin(s*1.35+i+t*3)*28,y=430+s*105);ctx.stroke();}}
@@ -323,11 +421,12 @@ function bossMotionFrame(b,now,reduced=false){
  for(let i=0;i<4;i++){if(elapsed<durations[i])return i;elapsed-=durations[i];}return 0;
 }
 
-function drawAnimatedFloorBoss(ctx,b,now){
+function drawAnimatedFloorBoss(ctx,b,now,bossPos){
  if(!bossAtlasImage.naturalWidth)return;
+ const pos=bossPos||getBossCanvasPos(b.floor||b.bossName,SHEKK_MAP_W,SHEKK_MAP_H);
  const index=Math.max(0,(b.floor||1)-1)%10,boss=BOSS_CATALOG[index],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,t=now/1000;
  const breath=reduced?1:1+Math.sin(t*1.7)*.018,bob=reduced?0:Math.sin(t*(index===3?2.6:1.4))*9,tilt=reduced?0:Math.sin(t*1.1)*.018,impact=now-b.lastHit<130;
- ctx.save();ctx.translate(540,850+bob);ctx.strokeStyle=boss.color;ctx.shadowColor=boss.color;ctx.shadowBlur=reduced?8:10+Math.sin(t*2)*3;
+ ctx.save();ctx.translate(pos.x,pos.y+bob);ctx.strokeStyle=boss.color;ctx.shadowColor=boss.color;ctx.shadowBlur=reduced?8:10+Math.sin(t*2)*3;
  ctx.save();ctx.scale(1,.35);ctx.rotate(reduced?0:t*.25);for(let j=0;j<2;j++){ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,185+j*30,0,Math.PI*2);ctx.stroke();}ctx.restore();
  if(!reduced){for(let i=0;i<14;i++){const a=i*2.399+t*.4,rr=140+Math.sin(t+i)*55;ctx.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));ctx.fillStyle=boss.color;ctx.beginPath();ctx.arc(Math.cos(a)*rr,-80+Math.sin(a)*140,2+i%3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
  ctx.rotate(tilt);ctx.scale(breath,breath);if(impact){ctx.shadowColor='#ffffff';ctx.shadowBlur=12;}
@@ -535,10 +634,11 @@ function bossCameraView(now=performance.now()){
  return {zoom:state.zoom,y:state.y};
 }
 
-function drawBossTransition(ctx,b,now){
+function drawBossTransition(ctx,b,now,bossPos){
+ const pos=bossPos||getBossCanvasPos(b.floor||b.bossName,SHEKK_MAP_W,SHEKK_MAP_H);
  const age=now-(b.spawnAt??-10000);if(age<0||age>1200||!bossTransitionAtlas.complete||!bossTransitionAtlas.naturalWidth||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const cw=bossTransitionAtlas.naturalWidth/6,ch=bossTransitionAtlas.naturalHeight/2,frame=Math.min(5,Math.floor(age/200));ctx.save();
- ctx.globalAlpha=1-age/1400;ctx.drawImage(bossTransitionAtlas,frame*cw,ch,cw,ch,250,570,580,580);ctx.drawImage(bossTransitionAtlas,frame*cw,0,cw,ch,250,570,580,580);ctx.restore();
+ ctx.globalAlpha=1-age/1400;ctx.drawImage(bossTransitionAtlas,frame*cw,ch,cw,ch,pos.x-290,pos.y-280,580,580);ctx.drawImage(bossTransitionAtlas,frame*cw,0,cw,ch,pos.x-290,pos.y-280,580,580);ctx.restore();
 }
 
 let playerCamera=null,playerCameraBuffer=null;
