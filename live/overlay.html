@@ -290,7 +290,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(-
 #abyssArena .ab-boss-title{font-size:27px;text-shadow:0 0 8px #400b47}
 #stage.luan-vo-active > :not(canvas){visibility:hidden!important}#sectActivity .activity-body{gap:4px}#sectActivity .activity-event{min-height:39px;padding-top:4px;padding-bottom:4px}
 #stage.faction-active > :not(canvas){visibility:hidden!important}#stage.faction-active #personalProgressPanel{visibility:visible!important}
-#stage.survival-active > :not(canvas){visibility:hidden!important}#sectActivity .activity-body{gap:3px}#sectActivity .activity-event{min-height:36px;padding-top:3px;padding-bottom:3px}
+#stage.survival-active > :not(canvas),#stage.island-active > :not(canvas){visibility:hidden!important}#sectActivity .activity-body{gap:3px}#sectActivity .activity-event{min-height:36px;padding-top:3px;padding-bottom:3px}
 #abyssArena.crowded:before{opacity:.25;animation-duration:30s}#abyssArena.crowded:after{opacity:.3}#abyssArena.crowded .ab-fog-embers{opacity:.25;animation:none}
 #abyssArena .ab-monster.ab-struck .ab-shape{animation:ab-hit-react .22s ease-out}
 @keyframes ab-hit-react{0%{filter:brightness(1.28);transform:translateX(3px)}50%{transform:translateX(-2px)}100%{filter:brightness(1);transform:translateX(0)}}
@@ -432,6 +432,7 @@ body.pvp-duel-active #stage > :not(#c):not(#unmute):not(#conn):not(#pvpToast):no
 <script src="/assets/sect-live-help.js"></script>
 <script src="/assets/sect-gift-celebration.js"></script>
 <script src="/assets/sect-boss-gift-swords.js"></script>
+<script src="/assets/sect-island-hunt.js"></script>
 <script>
 /* ======================= stage fit ======================= */
 const stage = document.getElementById('stage');
@@ -749,6 +750,11 @@ setInterval(updateTreasureClock,500);
 
 let abyssState={phase:'idle',monsters:[],players:[],config:{},boss:null,endsAt:0,startsAt:0};
 const abyssFinale=SECT_ABYSS_FINALE.create(document);
+/* Đảo Săn Boss: trạng thái từ server + hook vẽ nhân vật bằng bộ vẽ tu sĩ của sân chính. */
+let islandState={phase:'idle'};
+function updateIsland(v){if(!v)return;islandState=v;SECT_ISLAND_HUNT.update(v);document.getElementById('stage')?.classList.toggle('island-active',v.phase==='active');}
+const islandHooks={drawFighter(c,p,x,y,s,now,moving,facing){const v=visitors.get(p.id);if(!v)return false;const f=Object.create(v);f.state='walk';f.flip=facing<0;f.sitT=0;drawMainCultivator(c,A,f,x,y,s*1.05,now,100,!moving);return true;}};
+SECT_ISLAND_HUNT.bind(document.getElementById('c'));
 const escapeAbyss=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function updateAbyss(v){if(!v)return;abyssFinale.update(v);abyssState=v;const abFoot=document.getElementById('abStats');if(abFoot){const c=v.config||{};abFoot.textContent=`⚔ Quái +${Number(c.monsterReward??25)} tu vi / ${Number(c.monsterStoneReward??2)} Linh Thạch · 👑 Boss +${Number(c.bossReward??200)} tu vi / ${Number(c.bossStoneReward??50)} Linh Thạch`;}const active=v.phase==='active';document.getElementById('abyssArena').classList.toggle('visible',active);document.getElementById('abyssArena').classList.toggle('crowded',(v.players?.length||0)>24);if(!active)return;
  document.getElementById('abField').innerHTML=(v.monsters||[]).map(m=>{const oldHit=abLastMonsters.get(m.id),struck=oldHit!==undefined&&(m.lastHit||0)>oldHit;abLastMonsters.set(m.id,m.lastHit||0);return `<div class="ab-monster${struck?' ab-struck':''}" data-monster="${Number(m.id)||0}" style="left:${Math.max(0,Math.min(100,m.x))}%;top:${Math.max(0,Math.min(100,m.y))}%"><span class="ab-shape" aria-hidden="true"></span><span class="ab-bar"><i style="width:${Math.max(0,Math.min(100,100*m.hp/m.maxHp))}%"></i></span></div>`;}).join('');
@@ -1040,6 +1046,7 @@ function connect(){
       case 'abyssRevive': if(abyssState.phase==='active')abShowHelp(m.count>0?`🎁 ${m.name||'Đạo hữu'} hồi sinh ${m.count} thành viên!`:`🎁 ${m.name||'Đạo hữu'} trợ lực · Chưa ai cần hồi sinh`);break;
       case 'abyssHeal': if(abyssState.phase==='active'&&m.healed>0)abShowHelp(`❤️ ${m.name||'Đạo hữu'} hồi +${Number(m.healed).toLocaleString('vi-VN')} HP`);break;
       case 'abyss': updateAbyss(m.abyss);break;
+      case 'island': updateIsland(m.island);break;
       case 'abyssHeartGate': break; // Ẩn thanh 5.000 tim trên sân chính; máy chủ vẫn quản lý năng lượng.
       case 'forgeNotice': if(m.text)showChant(m.text);break;
       case 'spiritTree': updateTree(m.tree);break;
@@ -1052,7 +1059,7 @@ function connect(){
       case 'bossVoice': playBossVoice(m);break;
       case 'sessionTitles':applySessionTitles(m.state);break;
       case 'state':applySongTu(m.songTu);applySessionTitles(m.sessionTitles);applyFactionWar(m.factionWar);applySurvival(m.survival);applyLuanVo(m.luanVo);applyPvpDuel(m.pvp);
-        renderActivities(m.activities);updateAbyss(m.abyss);updateForge(m.forge);applyBossControl(m.boss);updateTree(m.tree);updateTreasure(m.treasure);
+        renderActivities(m.activities);updateAbyss(m.abyss);updateIsland(m.island);updateForge(m.forge);applyBossControl(m.boss);updateTree(m.tree);updateTreasure(m.treasure);
         Object.assign(settings,m.settings); applySettings(); startedAt=m.startedAt;
         resetMainRankVisuals(); visitors.clear(); order=[]; layout(m.cap); for (const p of m.viewers) addVisitor(p,true); updateCount(); renderMerit(); break;
       case 'settings': Object.assign(settings,m.settings);if(!settings.breakthroughVoice)stopDirectBreakthroughVoice();if(!settings.breakthroughSound)stopDirectBreakthroughSound();if(!settings.bossVoice)stopBossVoice(); applySettings(); if (m.cap!==cap){ layout(m.cap); updateCount(); } break;
@@ -1211,7 +1218,7 @@ function drawTienCanhAmbience(ctx,now,variant){
 let tmLastVisualScene=null,tmSceneShiftUntil=0;
 function tmVisualScene(now){
  const active=v=>!!v?.phase&&v.phase!=='idle';
- const scene=typeof songTuView!=='undefined'&&active(songTuView)?'song':abyssState.phase==='active'?'abyss':typeof factionWarView!=='undefined'&&active(factionWarView)?'faction':typeof pvpDuelView!=='undefined'&&['countdown','battle','result'].includes(pvpDuelView.phase)?'pvp':active(survivalView)?'survival':active(luanVoView)?'luan':sectCombat.active?'boss':typeof forgeState!=='undefined'&&active(forgeState)?'forge':typeof treasureState!=='undefined'&&active(treasureState)?'treasure':typeof treeState!=='undefined'&&active(treeState)?'tree':'main';
+ const scene=typeof songTuView!=='undefined'&&active(songTuView)?'song':abyssState.phase==='active'?'abyss':typeof islandState!=='undefined'&&islandState.phase==='active'?'island':typeof factionWarView!=='undefined'&&active(factionWarView)?'faction':typeof pvpDuelView!=='undefined'&&['countdown','battle','result'].includes(pvpDuelView.phase)?'pvp':active(survivalView)?'survival':active(luanVoView)?'luan':sectCombat.active?'boss':typeof forgeState!=='undefined'&&active(forgeState)?'forge':typeof treasureState!=='undefined'&&active(treasureState)?'treasure':typeof treeState!=='undefined'&&active(treeState)?'tree':'main';
  const stage=document.getElementById('stage');if(!stage?.classList)return;
  if(tmSceneShiftUntil&&now>=tmSceneShiftUntil){stage.classList.remove('tm-scene-shift');tmSceneShiftUntil=0;}
  if(tmLastVisualScene!==null&&tmLastVisualScene!==scene&&visitors.size<35&&!(typeof liveRenderDirector!=='undefined'&&liveRenderDirector.tier>=1)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){stage.classList.remove('tm-scene-shift');stage.classList.add('tm-scene-shift');tmSceneShiftUntil=now+320;}
@@ -1230,8 +1237,9 @@ function frame(now){
   const dt=Math.min((now-last)/1000,.05); last=now; liveRenderLast=now;
   if(typeof songTuView!=="undefined"&&songTuView.phase!=="idle"){fx.length=0;petals.length=0;drawSongTu(ctx,A,now);if(typeof liveRenderDirector!=="undefined")liveRenderDirector.end();return;}
   const t=now/1000;
-  const winterMain=globalThis.SECT_WINTER?.update(!!settings.winterEnabled && !!A.hall.naturalWidth && !sectCombat.active && abyssState.phase!=='active' && (typeof factionWarView==='undefined'||factionWarView.phase==='idle') && (typeof pvpDuelView==='undefined'||!['countdown','battle','result'].includes(pvpDuelView.phase)) && survivalView.phase==='idle' && luanVoView.phase==='idle',hdMode,settings.renderMode,visitors.size);
+  const winterMain=globalThis.SECT_WINTER?.update(!!settings.winterEnabled && !!A.hall.naturalWidth && !sectCombat.active && abyssState.phase!=='active' && (typeof islandState==='undefined'||islandState.phase!=='active') && (typeof factionWarView==='undefined'||factionWarView.phase==='idle') && (typeof pvpDuelView==='undefined'||!['countdown','battle','result'].includes(pvpDuelView.phase)) && survivalView.phase==='idle' && luanVoView.phase==='idle',hdMode,settings.renderMode,visitors.size);
   if(abyssState.phase==='active'){if(!mainCourtyardOccluded){ctx.clearRect(0,0,1080,1920);mainCourtyardOccluded=true;}fx.length=0;petals.length=0;drawPlayerInfo(A,visitors.values());drawEquipmentSpin();if(typeof liveRenderDirector!=='undefined')liveRenderDirector.end();return;}
+  if(typeof islandState!=='undefined'&&islandState.phase==='active'){fx.length=0;petals.length=0;if(!SECT_ISLAND_HUNT.draw(ctx,now,islandHooks))ctx.clearRect(0,0,1080,1920);drawPlayerInfo(A,visitors.values());if(typeof liveRenderDirector!=='undefined')liveRenderDirector.end();return;}
   if(typeof factionWarView!=='undefined'&&factionWarView.phase!=='idle'){fx.length=0;petals.length=0;drawFactionWar(ctx,A,now);drawPlayerInfo(A,visitors.values());if(typeof liveRenderDirector!=='undefined')liveRenderDirector.end();return;}
   mainCourtyardOccluded=false;
   ctx.clearRect(0,0,1080,1920);

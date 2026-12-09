@@ -23,6 +23,7 @@ import {applyWeeklyAward,weeklyTitle} from './pvp-weekly-awards.mjs';
 import {BossAuto} from './boss-auto.mjs';
 import {AbyssEvent,ABYSS_DEFAULTS,abyssConfig} from './abyss-event.mjs';
 import {AbyssHeartGate} from './abyss-heart-gate.mjs';
+import {IslandHunt,ISLAND_DEFAULTS,islandConfig} from './island-hunt.mjs';
 import {ScheduledClockPause} from './scheduled-clock-pause.mjs';
 import {rollEquipment,rollSmallStone,normalizeInventory} from './equipment-spin.mjs';
 import {stableTikTokId,dailyEligibility,dailySpinGiftKey} from './daily-checkin.mjs';
@@ -110,6 +111,12 @@ const ABYSS_FILE=path.join(__dirname,'abyss-settings.json');
 let initialAbyss=ABYSS_DEFAULTS;try{initialAbyss=abyssConfig({...ABYSS_DEFAULTS,...JSON.parse(fs.readFileSync(ABYSS_FILE,'utf8'))});}catch{}
 const abyss=new AbyssEvent(initialAbyss);
 const abyssHeartGate=new AbyssHeartGate(5000);
+// Đảo Săn Boss: 10 đảo nổi, bot và đạo hữu săn quái + boss (xem island-hunt.mjs).
+const ISLAND_FILE=path.join(__dirname,'island-settings.json');
+let initialIsland=ISLAND_DEFAULTS;try{initialIsland=islandConfig({...ISLAND_DEFAULTS,...JSON.parse(fs.readFileSync(ISLAND_FILE,'utf8'))});}catch{}
+const island=new IslandHunt(initialIsland);
+function publishIsland(){broadcast({t:'island',island:island.snapshot()});}
+function persistIsland(){try{fs.writeFileSync(ISLAND_FILE,JSON.stringify(island.config,null,2));}catch(e){addLog('Không lưu được Đảo Săn Boss: '+e.message);}}
 function publishAbyssHeartGate(){broadcast({t:'abyssHeartGate',gate:abyssHeartGate.snapshot()});}
 function chargeAbyssHeartGate(count){
  if(abyss.phase==='active'||abyssHeartGate.ready)return;
@@ -242,7 +249,7 @@ function activityState(){syncScheduledClocks();return [
  {key:'abyss',pausedRemainingMs:scheduledClockPause.remaining('abyss'),name:'Bí Cảnh Thâm Uyên',phase:abyss.phase,enabled:abyss.config.autoEnabled||abyssHeartGate.ready,nextAt:abyss.nextAt,endsAt:abyss.phase==='active'?abyss.endsAt:0,heartReady:abyssHeartGate.ready},
  {key:'forge',pausedRemainingMs:scheduledClockPause.remaining('forge'),name:'Thần Binh Các',phase:forgeHall.phase,enabled:forgeHall.config.enabled,nextAt:tiktokState.status==='connected'?forgeHall.nextAt:0,endsAt:forgeHall.phase==='active'?forgeHall.endsAt:0}
  ].filter(r=>r.key!=='songTu'||r.enabled);}
-function eventFree(except){return (except==="songTu"||typeof songTu==="undefined"||songTu.phase==="idle")&&(except==='factionWar'||typeof factionWar==='undefined'||!factionWar.busy)&&(except==='survival'||!survival.busy)&&(except==='luanVo'||!luanVo.busy)&&(typeof pvp==='undefined'||!pvp.busy)&&(except==='boss'||bossControl.phase==='idle')&&(except==='tree'||spiritTree.phase==='idle')&&(except==='treasure'||treasure.phase==='idle')&&(except==='forge'||forgeHall.phase==='idle')&&(except==='abyss'||abyss.phase==='idle');}
+function eventFree(except){return (except==="songTu"||typeof songTu==="undefined"||songTu.phase==="idle")&&(except==='factionWar'||typeof factionWar==='undefined'||!factionWar.busy)&&(except==='survival'||!survival.busy)&&(except==='luanVo'||!luanVo.busy)&&(typeof pvp==='undefined'||!pvp.busy)&&(except==='boss'||bossControl.phase==='idle')&&(except==='tree'||spiritTree.phase==='idle')&&(except==='treasure'||treasure.phase==='idle')&&(except==='forge'||forgeHall.phase==='idle')&&(except==='abyss'||abyss.phase==='idle')&&(except==='island'||typeof island==='undefined'||island.phase==='idle');}
 // A charged heart gate has priority over every other scheduled event.
 // Manual event starts still obey the existing eventFree() concurrency lock.
 function autoEventFree(except){syncScheduledClocks();return tiktokState.status==='connected'&&!abyssHeartGate.ready&&eventFree(except);}
@@ -372,7 +379,7 @@ function pub(v){
  }
 
  return { daoLu:publicDao(v),linhTrang:LT.normalize(v.linhTrang),tinhLinh:globalThis.SECT_TINHLINH.normalize(v.tinhLinh),sessionTitle:v.sessionTitle||null, auraLevel:HQ.level(v),auraStone:HQ.balance(v),auraEnabled:v.auraEnabled!==false,linhSungId:(globalThis.SECT_LINH_SUNG?.petOf(v)||1),linhSungStar:(globalThis.SECT_LINH_SUNG?.starOf(v)||1),linhSungOwned:Array.isArray(v.linhSungOwned)?v.linhSungOwned:[1],diHoaStar:(globalThis.SECT_DI_HOA?.tierOf(v)??1),phapBaoTier:(globalThis.SECT_PHAP_BAO?.tierOf(v)??1),encounter:encounterView(v),spiritDust:PERSONAL.state(v).dust,pvpWeeklyTitle:weeklyTitle(v.pvpWeeklyTitle),id:v.id, name:v.name,survivalChampion:v.id===survivalChampion,luanVoChampion:v.id===luanChampion, skin:v.skin, divineWeapon:divineWeaponName(v.divineWeapon),forgePoints:v.forgePoints||0,forgeHeartRemainder:v.forgeHeartRemainder||0,forgeLevel:v.forgeLevel||0,equipment:globalThis.SECT_EQUIPMENT.normalize(v.equipment),equipmentInventory:normalizeInventory(v.equipmentInventory,v.equipment), avatar:v.avatar||'', coins:v.coins,interactionDamage:v.interactionDamage||0,bossTitleRank:v.bossTitleRank||0,abyssTitleTop1:!!v.abyssTitleTop1, tuvi:v.tuvi||0, joinedAt:v.joinedAt, demo:!!v.demo }; }
-function snapshot(){ return { t:'state', songTu:songTuPublicSnapshot(), sessionTitles:sessionTitles.view(), encounters:encounters.snapshot(), settings, viewers:[...viewers.values()].map(pub), cap: capacity(), startedAt, tiktok: tiktokState,factionWar:factionWar.snapshot(),survival:survival.snapshot(),survivalChampion,luanVo:luanVo.snapshot(),luanChampion,pvp:pvp.snapshot(), bossAuto:bossAuto.snapshot(),activities:activityState(),boss:bossEngine.snapshot(),tree:spiritTree.snapshot(),treasure:treasure.snapshot(),forge:forgeHall.snapshot(),abyss:abyss.snapshot(),abyssHeartGate:abyssHeartGate.snapshot(),kicked:kickedList(),saved:lastSave }; }
+function snapshot(){ return { t:'state', songTu:songTuPublicSnapshot(), sessionTitles:sessionTitles.view(), encounters:encounters.snapshot(), settings, viewers:[...viewers.values()].map(pub), cap: capacity(), startedAt, tiktok: tiktokState,factionWar:factionWar.snapshot(),survival:survival.snapshot(),survivalChampion,luanVo:luanVo.snapshot(),luanChampion,pvp:pvp.snapshot(), bossAuto:bossAuto.snapshot(),activities:activityState(),boss:bossEngine.snapshot(),tree:spiritTree.snapshot(),treasure:treasure.snapshot(),forge:forgeHall.snapshot(),abyss:abyss.snapshot(),island:island.snapshot(),abyssHeartGate:abyssHeartGate.snapshot(),kicked:kickedList(),saved:lastSave }; }
 
 const kicked = new Map();   // id -> tên: đạo hữu bị mời ra khỏi sân, không tự vào lại cho đến khi được cho phép
 function kickedList(){ return [...kicked].map(([id, name]) => ({ id, name })); }
@@ -415,6 +422,7 @@ function seat(id, name, opts = {}){
         avatar: opts.avatar || '',pvpWeeklyTitle:cultivationProfiles[id]?.pvpWeeklyTitle||null,divineWeapon:divineWeaponName(cultivationProfiles[id]?.divineWeapon),forgePoints:Math.max(0,Number(cultivationProfiles[id]?.forgePoints)||0),forgeHeartRemainder:Math.max(0,Number(cultivationProfiles[id]?.forgeHeartRemainder)||0),forgeLevel:Math.max(0,Number(cultivationProfiles[id]?.forgeLevel)||0),equipment:globalThis.SECT_EQUIPMENT.normalize(cultivationProfiles[id]?.equipment),equipmentInventory:normalizeInventory(cultivationProfiles[id]?.equipmentInventory,cultivationProfiles[id]?.equipment),spinGiftKeys:cultivationProfiles[id]?.spinGiftKeys||[],interactionDamage:0,bossTitleRank:cultivationProfiles[id]?.bossTitleRank||0,abyssTitleTop1:!!cultivationProfiles[id]?.abyssTitleTop1, coins: 0, tuvi: opts.demo?0:Math.max(0,Number(cultivationProfiles[id]?.tuvi)||0), joinedAt: cultivationProfiles[id]?.joinedAt||Date.now(), lastAt: Date.now(), demo: !!opts.demo };
   if(replacementIndex>=0){const entries=[...viewers];entries.splice(replacementIndex,0,[id,v]);viewers.clear();for(const [key,value]of entries)viewers.set(key,value);}else viewers.set(id,v);
   if(abyss.phase==='active'){abyss.addPlayer(v);publishAbyss();}
+  if(typeof island!=='undefined'&&island.phase==='active'){island.addPlayer(v);publishIsland();}
   broadcast({ t:'join', v: pub(v), cap: capacity(),seatIndex:replacementIndex });
   if(!v.demo){const returning=welcomedIds.has(id);welcomedIds.add(id);saveCultivation();if(settings.welcomeVoice)say(returning?`Mừng đạo hữu ${spoken(v.name)} trở lại, tiếp tục tu luyện!`:`Hoan nghênh đạo hữu ${spoken(v.name)} gia nhập tiên môn!`,{tag:'welcome',id,token:'welcome_'+(++welcomeSequence),maxSeconds:5});}
   return { v, isNew:true };
@@ -912,6 +920,9 @@ function onControl(m){
     case 'bossAutoSettings':bossAuto.configure(m.config||{});try{fs.writeFileSync(BOSS_AUTO_FILE,JSON.stringify(bossAuto.config,null,2));}catch{addLog('Không lưu được lịch boss.');}publishBossAuto();break;
     case 'abyssSettings':abyss.configure(m.config||{});persistAbyss();publishAbyss();addLog('Đã lưu cấu hình Bí Cảnh Thâm Uyên.');break;
     case 'abyssStart':if(!eventFree('abyss')){addLog('Thâm Uyên chờ sự kiện khác kết thúc.');break;}if(abyss.start([...viewers.values()])){abyssHeartGate.reset();publishAbyssHeartGate();publishAbyss();addLog('🜏 Bí Cảnh Thâm Uyên mở 5 phút!');}break;
+    case 'islandSettings':island.configure(m.config||{});persistIsland();publishIsland();addLog('Đã lưu cấu hình Đảo Săn Boss.');break;
+    case 'islandStart':if(!eventFree('island')){addLog('Đảo Săn Boss chờ sự kiện khác kết thúc.');break;}if(island.start([...viewers.values()])){publishIsland();addLog('🏝 Đảo Săn Boss mở '+Math.round(island.config.durationSec/60*10)/10+' phút · '+island.players.size+' đạo hữu ra đảo.');}break;
+    case 'islandStop':if(island.stop()){publishIsland();addLog('Đã đóng Đảo Săn Boss.');}break;
     case 'abyssStop':if(abyss.stop()){awardAbyssChampion();publishAbyss();addLog('Đã đóng Bí Cảnh Thâm Uyên.');}break;
     case 'forgeSettings':forgeHall.configure(m.config||{});saveForgeConfig();publishForge();addLog('Đã lưu cấu hình Thần Binh Các.');break;
     case 'forgeStart':if(!eventFree('forge')){addLog('Thần Binh Các chờ sự kiện khác kết thúc.');break;}if(forgeHall.start(Date.now())){publishForge();addLog('⚒ Thần Binh Các mở sân. Gõ #ren để tham gia!');}break;
@@ -1048,7 +1059,7 @@ wss.on('connection', (ws, req) => {
 setInterval(()=>{for(const c of wss.clients){if(c.isAlive===false){c.terminate();continue;}c.isAlive=false;try{c.ping();}catch{c.terminate();}}},15000).unref();
 server.listen(PORT, HOST, () => addLog(`Server chạy tại http://localhost:${PORT}  ·  Bảng điều khiển: http://localhost:${PORT}/live/control.html  ·  Overlay: http://localhost:${PORT}/live/overlay.html`));
 // Award only while seated in this running session; no offline score generation.
-setInterval(()=>{if(songTu.phase!=='idle'||factionWar.busy||survival.busy||luanVo.busy||pvp.busy||['battle','result'].includes(bossControl.phase)||abyss.phase==='active'||!viewers.size)return;for(const v of viewers.values()){const carry=(v.auraTuviCarry||0)+2*HQ.bonuses(v).tuviPct;const bonus=Math.floor(carry+1e-8);v.auraTuviCarry=carry-bonus;LT.grant(v,2);v.tuvi=Math.min(Number.MAX_SAFE_INTEGER-100000000,(v.tuvi||0)+bonus);}broadcast({t:'cultivation',viewers:[...viewers.values()].map(pub)});},10000);
+setInterval(()=>{if(songTu.phase!=='idle'||factionWar.busy||survival.busy||luanVo.busy||pvp.busy||['battle','result'].includes(bossControl.phase)||abyss.phase==='active'||(typeof island!=='undefined'&&island.phase==='active')||!viewers.size)return;for(const v of viewers.values()){const carry=(v.auraTuviCarry||0)+2*HQ.bonuses(v).tuviPct;const bonus=Math.floor(carry+1e-8);v.auraTuviCarry=carry-bonus;LT.grant(v,2);v.tuvi=Math.min(Number.MAX_SAFE_INTEGER-100000000,(v.tuvi||0)+bonus);}broadcast({t:'cultivation',viewers:[...viewers.values()].map(pub)});},10000);
 setInterval(()=>{for(const [id,preview]of personalPreviews)if(Date.now()-preview.createdAt>30000)personalPreviews.delete(id);let rewarded=false;for(const v of viewers.values())if(PERSONAL.advance(v,'meditate',10))rewarded=true;if(rewarded){saveCultivation();broadcast({t:'cultivation',viewers:[...viewers.values()].map(pub)});}for(const v of viewers.values())announcePersonal(v);},10000);
 setInterval(saveCultivation,10000);
 // Durable award receipt and wallet share the same profile save; retry after restart.
@@ -1101,6 +1112,20 @@ setInterval(()=>{
  if(outcome.ended){awardAbyssChampion();addLog('🜏 Kết thúc Thâm Uyên: '+abyss.totalKills+' quái đã bị tiêu diệt.');}
  if(outcome.changed||abyss.phase==='active')publishAbyss();
 },1000);
+
+// Đảo Săn Boss chạy nhịp 250ms để nhân vật đi lại mượt; thưởng tu vi theo cùng cách Thâm Uyên.
+setInterval(()=>{
+ const outcome=island.tick([...viewers.values()],Date.now(),tiktokState.status==='connected'&&autoEventFree('island'));
+ if(outcome.awards.length){let rewarded=0;for(const a of outcome.awards){const v=viewers.get(a.id);if(!v||v.demo||a.demo)continue;
+   LT.grant(v,a.amount);
+   const stone=Math.max(0,Math.floor(Number(a.stoneAmount)||0));
+   if(stone){const wallet=PERSONAL.state(v);wallet.dust=Math.min(1000000000,wallet.dust+LT.bonusStones(v,stone));}
+   rewarded++;}
+  if(rewarded){saveCultivation();broadcast({t:'cultivation',viewers:[...viewers.values()].map(pub)});}}
+ if(outcome.started)addLog('🏝 Đảo Săn Boss tự động khai mở.');
+ if(outcome.ended)addLog('🏝 Kết thúc Đảo Săn Boss: '+island.totalKills+' quái, '+island.bossKills+' boss bị hạ.');
+ if(outcome.changed||island.phase==='active')publishIsland();
+},250);
 
 // Award the real title once at the end of a round; preserve it if no one scored.
 function awardAbyssChampion(){

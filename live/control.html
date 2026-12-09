@@ -132,6 +132,7 @@ body{background:#080d13}.control-sidebar{background:linear-gradient(180deg,#162d
 <button type="button" data-panel="luanVo"><span class="nav-icon">⚔</span>Tiên Môn Luận Võ</button>
 <button type="button" data-panel="pvp"><span class="nav-icon">🏆</span>Tỉ Thí 1v1 · Xếp hạng PvP</button>
 <button type="button" data-panel="abyss"><span class="nav-icon">☠</span>Bí Cảnh Thâm Uyên</button>
+<button type="button" data-panel="island"><span class="nav-icon">🏝</span>Đảo Săn Boss</button>
 <button type="button" data-panel="songTu"><span class="nav-icon">♡</span>Tiên Duyên Cốc</button>
 <button type="button" data-panel="forge"><span class="nav-icon">⚒</span>Thần Binh Các</button>
 <button type="button" data-panel="spin"><span class="nav-icon">◎</span>Vòng quay trang bị</button>
@@ -268,6 +269,24 @@ body{background:#080d13}.control-sidebar{background:linear-gradient(180deg,#162d
 <label class="check"><input id="abyssDefeatVoice" type="checkbox" checked> Giọng AI đọc tên người kết liễu boss · tối đa 5 giây</label>
 <button class="primary" id="abyssSave">Lưu cài đặt Thâm Uyên</button>
 <p class="hint">Mỗi đợt cố định 05:00 · Boss mở sau 02:00 · nhân vật đánh tự động 1 lần/giây. Mặc định tắt lịch tự động để tránh mở ngoài ý muốn.</p></section>
+<section class="card" id="islandSettings"><h2>🏝 Đảo Săn Boss · Bản đồ 4K 10 đảo</h2>
+<p class="hint">Mọi đạo hữu đang ngồi sân chính (và bot) tỏa ra 10 đảo nổi quanh Chánh Điện, đi qua cầu, săn quái; đủ số quái thì boss của đảo xuất hiện. Overlay tự chuyển camera giữa các đảo; mở overlay trong trình duyệt có thể <b>kéo chuột để di chuyển</b>, <b>lăn chuột để phóng to</b>, <b>nhấp đúp để về Chánh Điện</b>. Tối đa 50 người, thưởng tu vi thật như Thâm Uyên; bot không nhận thưởng.</p>
+<div class="row"><button class="gold" id="islandStart">🏝 Mở Đảo Săn Boss ngay</button><button id="islandStop">Đóng sự kiện</button></div>
+<p id="islandStatus" class="hint">Chưa mở</p>
+<label class="check"><input id="islandAuto" type="checkbox"> Tự động mở khi đang LIVE và sân trống</label>
+<label>Khoảng cách giữa các đợt tự động (phút)</label><input id="islandInterval" type="number" min="5" max="1440" value="40">
+<label>Thời lượng mỗi đợt (giây)</label><input id="islandDuration" type="number" min="60" max="900" value="300">
+<label>Số quái mỗi đảo (1–8)</label><input id="islandMonsters" type="number" min="1" max="8" value="4">
+<label>Số quái phải hạ để gọi boss đảo</label><input id="islandBossEvery" type="number" min="1" max="50" value="8">
+<label>Giây chờ boss xuất hiện lại sau khi bị hạ</label><input id="islandBossRespawn" type="number" min="5" max="600" value="45">
+<label>Máu quái nhỏ</label><input id="islandMonsterHp" type="number" min="10" value="180">
+<label>Máu Boss (tự tăng theo sức mạnh nhóm và bậc đảo)</label><input id="islandBossHp" type="number" min="100" value="12000">
+<label>Tu vi thưởng / quái nhỏ</label><input id="islandMobReward" type="number" min="0" value="20">
+<label>Tu vi thưởng / Boss</label><input id="islandBossReward" type="number" min="0" value="150">
+<label>Linh Thạch thưởng / quái nhỏ</label><input id="islandMobStone" type="number" min="0" max="100000" value="1">
+<label>Linh Thạch thưởng / Boss</label><input id="islandBossStone" type="number" min="0" max="100000" value="30">
+<button class="primary" id="islandSave">Lưu cài đặt Đảo Săn Boss</button>
+<p class="hint">Boss ở đảo số càng cao càng nhiều máu và đánh đau hơn. Mặc định tắt lịch tự động để tránh mở ngoài ý muốn.</p></section>
 <section class="card" id="spiritTreeSettings"><label class="check"><input id="treeVoice" type="checkbox" checked> Giọng AI Linh Thụ · hướng dẫn và kết quả, tối đa 5 giây</label><h2>7 · 🌳 Linh Thụ Giáng Thế · THỦ CÔNG / TỰ ĐỘNG</h2>
 <p class="hint">Có thể nhấn <b>Bắt đầu</b> bất cứ lúc nào hoặc tích <b>Tự động chạy</b> để Linh Thụ xuất hiện theo chu kỳ khi TikTok LIVE đã kết nối. Lịch tự chờ khi Boss đang chạy. Nhấn Kết thúc để hủy lần đang diễn ra (không phát thưởng khi hủy).</p>
 <div class="row"><label>Thời gian nuôi cây (giây)<input id="treeDuration" type="number" min="30" max="600" value="180"></label><label>Linh lực cần đạt<input id="treeGoal" type="number" min="20" max="1000000" value="600"></label></div>
@@ -471,6 +490,7 @@ function connect(){
     else if(m.t==='treasure')fillTreasure(m.treasure);
     else if(m.t==='forge')fillForge(m.forge);
     else if(m.t==='abyss')fillAbyss(m.abyss);
+    else if(m.t==='island')fillIsland(m.island);
       else if(m.t==='boss')fillBossControl(m.boss);
     else if(m.t==='bossJoin')logLine(m.text);
     else if(m.t==='bossReward')logLine('Boss Thiên Kiếp: đã phát thưởng cho '+m.awards.length+' đạo hữu.');
@@ -559,8 +579,8 @@ for (const k of SETTING_IDS) $(k).addEventListener('change', () => send('setting
  const cards=[...document.querySelectorAll('.grid > section.card')],logCard=[...document.querySelectorAll('body > section.card')][0];
  const peopleCard=document.createElement('section');peopleCard.className='card';const first=cards[0],heading=[...first.children].find(el=>el.tagName==='H2'&&el.textContent.includes('Đạo hữu'));let node=heading;
  while(node){const next=node.nextSibling;peopleCard.append(node);node=next;}first.after(peopleCard);
- const panels={songTu:document.getElementById('songTuSettings'),encounters:document.getElementById('encounterSettings'),faction:document.getElementById('factionSettings'),survival:document.getElementById('survivalSettings'),luanVo:document.getElementById('luanVoSettings'),pvp:document.getElementById('pvpSettings'),connection:first,players:peopleCard,simulation:cards[1],sound:cards[2],boss:cards[3],tree:document.getElementById('spiritTreeSettings'),treasure:document.getElementById('treasureSettings'),conversion:cards[7],logs:logCard,spin:document.getElementById('equipmentSpinSettings'),forge:document.getElementById('forgeSettings'),abyss:document.getElementById('abyssSettings')};
- const descriptions={songTu:'Bật/tắt, mở thủ công hoặc cài lịch Song Tu.',encounters:'Kỳ ngộ ngẫu nhiên, tự nhận tu vi và Linh Thạch khi tu luyện hoặc đánh quái.',faction:'Hai phe Tiên/Ma tranh điểm trong 5 phút, có boss chung và thưởng Linh Thạch.',survival:'Tự chọn tối đa 50 người thật, thiếu thêm bot đủ 50; vòng bo thu hẹp, mỗi người 3 lượt hồi sinh.',luanVo:'Luận Võ Toàn lực: #pk, bot bổ sung, nhánh đấu, di chuyển và kết liễu.',pvp:'Tỉ Thí 1v1 theo lời mời: #tithi @Tên, #chapnhan, #topvp. Điểm ELO mùa riêng, chống đấu lặp.',abyss:'Chiến trường tự động 5 phút, tối đa 15 quái, Boss xuất hiện sau 2 phút; nhận tu vi thật.',forge:'Sân phụ 20 vị trí, lịch tự động, điểm rèn theo tim và xu, nâng 1–9 sao.',spin:'Quay Linh Thạch từ 15 xu; từ 30 xu nhận thêm trang bị theo phẩm cấp.',connection:'Kết nối phòng TikTok LIVE và mở sân chính 9:16.',players:'Theo dõi tu vi, sát thương và quản lý đạo hữu trong tiên môn.',simulation:'Thử bình luận, tim, quà và nhân vật mô phỏng.',sound:'Thiết lập giọng AI, âm thanh đột phá và giao diện sân chính.',boss:'Điều khiển tầng boss, camera, máu và phần thưởng.',tree:'Bắt đầu thủ công hoặc bật lịch tự động cho Linh Thụ Giáng Thế.',treasure:'Cài đặt rương thưởng, khởi động hoặc bật lịch tự động cho Bí Cảnh Tầm Bảo.',conversion:'Thiết lập tỷ lệ tu vi từ quà và tim, áp dụng chung mọi sân.',logs:'Theo dõi kết nối, sự kiện và trạng thái hoạt động.'};
+ const panels={songTu:document.getElementById('songTuSettings'),encounters:document.getElementById('encounterSettings'),faction:document.getElementById('factionSettings'),survival:document.getElementById('survivalSettings'),luanVo:document.getElementById('luanVoSettings'),pvp:document.getElementById('pvpSettings'),connection:first,players:peopleCard,simulation:cards[1],sound:cards[2],boss:cards[3],tree:document.getElementById('spiritTreeSettings'),treasure:document.getElementById('treasureSettings'),conversion:cards[7],logs:logCard,spin:document.getElementById('equipmentSpinSettings'),forge:document.getElementById('forgeSettings'),abyss:document.getElementById('abyssSettings'),island:document.getElementById('islandSettings')};
+ const descriptions={songTu:'Bật/tắt, mở thủ công hoặc cài lịch Song Tu.',encounters:'Kỳ ngộ ngẫu nhiên, tự nhận tu vi và Linh Thạch khi tu luyện hoặc đánh quái.',faction:'Hai phe Tiên/Ma tranh điểm trong 5 phút, có boss chung và thưởng Linh Thạch.',survival:'Tự chọn tối đa 50 người thật, thiếu thêm bot đủ 50; vòng bo thu hẹp, mỗi người 3 lượt hồi sinh.',luanVo:'Luận Võ Toàn lực: #pk, bot bổ sung, nhánh đấu, di chuyển và kết liễu.',pvp:'Tỉ Thí 1v1 theo lời mời: #tithi @Tên, #chapnhan, #topvp. Điểm ELO mùa riêng, chống đấu lặp.',abyss:'Chiến trường tự động 5 phút, tối đa 15 quái, Boss xuất hiện sau 2 phút; nhận tu vi thật.',island:'10 đảo nổi, đạo hữu và bot săn quái + boss từng đảo; camera tự chuyển, kéo thả được.',forge:'Sân phụ 20 vị trí, lịch tự động, điểm rèn theo tim và xu, nâng 1–9 sao.',spin:'Quay Linh Thạch từ 15 xu; từ 30 xu nhận thêm trang bị theo phẩm cấp.',connection:'Kết nối phòng TikTok LIVE và mở sân chính 9:16.',players:'Theo dõi tu vi, sát thương và quản lý đạo hữu trong tiên môn.',simulation:'Thử bình luận, tim, quà và nhân vật mô phỏng.',sound:'Thiết lập giọng AI, âm thanh đột phá và giao diện sân chính.',boss:'Điều khiển tầng boss, camera, máu và phần thưởng.',tree:'Bắt đầu thủ công hoặc bật lịch tự động cho Linh Thụ Giáng Thế.',treasure:'Cài đặt rương thưởng, khởi động hoặc bật lịch tự động cho Bí Cảnh Tầm Bảo.',conversion:'Thiết lập tỷ lệ tu vi từ quà và tim, áp dụng chung mọi sân.',logs:'Theo dõi kết nối, sự kiện và trạng thái hoạt động.'};
  const buttons=[...document.querySelectorAll('[data-panel]')];
  function openPanel(id){if(!panels[id])id='connection';for(const [key,el] of Object.entries(panels)){if(!el)continue;el.hidden=key!==id;el.id='control-'+key;el.setAttribute('aria-label',buttons.find(b=>b.dataset.panel===key)?.textContent.trim()||key);}
   for(const b of buttons){const active=b.dataset.panel===id;b.setAttribute('aria-controls','control-'+b.dataset.panel);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
@@ -585,6 +605,17 @@ function fillAbyss(a){if(!a)return;const el=id=>document.getElementById(id),cfg=
 <script src="/assets/sect-handbook.js"></script>
 <script>
 (()=>{const box=document.createElement('details');box.style.cssText='margin:16px;padding:16px;border:1px solid #8f7951;border-radius:10px;background:#182132;color:#fff';const summary=document.createElement('summary');summary.textContent='CẨM NANG FULL · 4 trang × 5 giây';box.append(summary);for(const page of CULTIVATION_HANDBOOK_PAGES){const h=document.createElement('h3');h.textContent=page.title;box.append(h);for(const group of page.groups){const h4=document.createElement('h4');h4.textContent=group.title;box.append(h4);for(const [cmd,desc] of group.rows){const line=document.createElement('div');line.textContent=cmd+' — '+desc;line.style.cssText='padding:4px 0;line-height:1.4';box.append(line);}}const note=document.createElement('p');note.textContent=page.note;box.append(note);}document.body.append(box);})();
+</script>
+<script>
+function fillIsland(a){if(!a)return;const el=id=>document.getElementById(id),cfg=a.config||{};
+ const vals={islandInterval:cfg.intervalMin,islandDuration:cfg.durationSec,islandMonsters:cfg.monstersPerIsland,islandBossEvery:cfg.bossEveryKills,islandBossRespawn:cfg.bossRespawnSec,islandMonsterHp:cfg.monsterHp,islandBossHp:cfg.bossHp,islandMobReward:cfg.monsterReward,islandBossReward:cfg.bossReward,islandMobStone:cfg.monsterStoneReward,islandBossStone:cfg.bossStoneReward};
+ if(!document.activeElement?.closest('#islandSettings')){for(const [k,v]of Object.entries(vals))if(el(k)&&v!=null)el(k).value=v;if(el('islandAuto'))el('islandAuto').checked=!!cfg.autoEnabled;}
+ if(el('islandStatus'))el('islandStatus').textContent=a.phase==='active'?`ĐANG DIỄN RA · ${a.players?.length||0}/${a.maxPlayers||50} đạo hữu · ${a.waitingCount||0} chờ · ${a.totalKills||0} quái hạ · ${a.bossKills||0} boss hạ · ${(a.islands||[]).filter(i=>i.boss).length} boss đang xuất hiện`:'Sự kiện đang nghỉ · Mở để đưa đạo hữu và bot ra 10 đảo';}
+(()=>{const el=id=>document.getElementById(id);if(!el('islandSave'))return;
+ const ctl=(action,props={})=>{if(typeof ws!=='undefined'&&ws?.readyState===1)ws.send(JSON.stringify({t:'ctl',cmd:action,...props}));};
+ el('islandSave').onclick=()=>ctl('islandSettings',{config:{autoEnabled:el('islandAuto').checked,intervalMin:+el('islandInterval').value,durationSec:+el('islandDuration').value,monstersPerIsland:+el('islandMonsters').value,bossEveryKills:+el('islandBossEvery').value,bossRespawnSec:+el('islandBossRespawn').value,monsterHp:+el('islandMonsterHp').value,bossHp:+el('islandBossHp').value,monsterReward:+el('islandMobReward').value,bossReward:+el('islandBossReward').value,monsterStoneReward:+el('islandMobStone').value,bossStoneReward:+el('islandBossStone').value}});
+ el('islandStart').onclick=()=>ctl('islandStart');el('islandStop').onclick=()=>ctl('islandStop');
+})();
 </script>
 </body>
 </html>
