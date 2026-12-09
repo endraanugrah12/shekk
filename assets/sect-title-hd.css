@@ -1,0 +1,66 @@
+/* Tiên Môn V13.29.35 – Danh hiệu cầu vồng 7 màu: nền tối sát chữ,
+ * viền bảy sắc và tia sáng QUÉT PHÍA SAU chữ (không làm mờ nét).
+ * Khi sân đông >10 cụm danh hiệu, tắt quét sáng để ưu tiên FPS. */
+.tm-title-layer{position:absolute;inset:0;pointer-events:none!important;overflow:hidden;z-index:3;visibility:visible!important}
+#abyssArena>.tm-title-layer{z-index:7}
+.tm-title-layer.tm-info-layer{z-index:46}
+.tm-title-hd{
+ position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;
+ box-sizing:border-box;width:max-content;max-width:calc(100% - 8px);
+ gap:4px;pointer-events:none;white-space:nowrap;
+ font-family:"TienMon VN",system-ui,-apple-system,"Segoe UI",sans-serif;
+ font-weight:900;line-height:1.1;letter-spacing:0;
+ transform:translate(-50%,-100%);filter:none!important;isolation:isolate;
+}
+.tm-title-hd .tm-title-chip{
+ box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;
+ position:relative;width:max-content;max-width:100%;height:auto;min-height:0;
+ padding:1px 4px;border-radius:5px;overflow:hidden;
+ border:1px solid transparent!important;
+ background:
+  linear-gradient(rgba(6,9,24,.94),rgba(6,9,24,.94)) padding-box,
+  linear-gradient(100deg,#ff94b7 0%,#ffba7b 16%,#fff39a 32%,#a4ffc4 48%,#88efff 64%,#a4adff 80%,#e0a7ff 100%) border-box!important;
+ box-shadow:0 1px 2px rgba(0,0,0,.62),0 0 2px rgba(166,145,255,.38)!important;
+ color:#fff6dc;filter:none!important;
+}
+.tm-title-hd .tm-title-chip::after{
+ content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.08) 45%,rgba(255,255,240,.46) 50%,rgba(255,255,255,.08) 55%,transparent 60%);
+ background-size:300% 100%;background-position:100% 0;
+ opacity:0;
+}
+.tm-title-hd .tm-title-text{
+ display:block;position:relative;z-index:1;max-width:100%;min-width:0;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;
+ line-height:1.10;color:#fff6dd;
+ -webkit-text-stroke:.3px rgba(10,7,21,.98);
+ text-shadow:0 1px 0 rgba(0,0,0,.77);
+ filter:none!important;
+}
+/* Use the seven-color ink only where Chromium supports clipped gradient text. */
+@supports ((-webkit-background-clip:text) or (background-clip:text)) {
+ .tm-title-hd .tm-title-text{
+  background:linear-gradient(96deg,#ffa4c6 0%,#ffc18b 17%,#fff1a2 33%,#a6ffc9 49%,#92eeff 65%,#b2c4ff 81%,#ecb5ff 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  color:transparent!important;text-shadow:none!important;
+ }
+}
+/* Only animate a small scene; 50 characters on Performance stay static and crisp. */
+.tm-title-layer.tm-sweep-active .tm-title-chip::after{animation:tmTitleRainbowSweep 8s ease-in-out infinite}
+@keyframes tmTitleRainbowSweep{
+ 0%,66%{opacity:0;background-position:100% 0}
+ 68%{opacity:.82;background-position:100% 0}
+ 85%{opacity:.82;background-position:0% 0}
+ 91%,100%{opacity:0;background-position:0% 0}
+}
+.tm-title-hd.tm-title-top5 .tm-title-chip{
+ box-shadow:0 1px 2px rgba(0,0,0,.62),0 0 4px var(--rank-edge,#daa756)!important;
+}
+.tm-title-layer.tm-dense .tm-title-hd{gap:3px}
+.tm-title-layer.tm-dense .tm-title-hd .tm-title-chip{box-shadow:0 1px 1px rgba(0,0,0,.5)!important}
+.tm-title-layer.tm-dense .tm-title-chip::after{animation:none!important;opacity:0!important}
+.tm-title-hd[hidden],.tm-title-hd .tm-title-chip[hidden]{display:none!important}
+#stage>.tm-title-layer{visibility:visible!important}
+#stage:is(.faction-active,.survival-active,.luan-vo-active)>.tm-title-layer{visibility:visible!important}
+@media(prefers-reduced-motion:reduce){.tm-title-chip::after{animation:none!important;opacity:0!important}}

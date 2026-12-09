@@ -1,0 +1,273 @@
+
+:root{--bg:#170d31;--panel:rgba(30,15,61,.91);--fg:#fff2d2;--muted:#cdb9df;--gold:#e2bd72;--red:#5d2c86;--line:rgba(230,192,109,.65)}
+#stage{container-type:inline-size;background:#20143e}
+#sectCouncil,#board,#merit{position:absolute!important;top:8%!important;left:3.5%!important;right:auto!important;width:44.5%!important;height:21%!important;min-width:0!important;margin:0!important;padding:5.5cqw 2cqw 1.4cqw!important;border:1.5px solid #e4c788!important;border-radius:1.5cqw!important;background:linear-gradient(160deg,rgba(41,23,78,.96),rgba(18,10,39,.96))!important;box-shadow:0 0 0 .4cqw #493560,0 0 2cqw #9f6bd044,inset 0 0 3cqw #8b55ce22!important;color:#fff0cc;z-index:4;backdrop-filter:none!important;font:500 1.9cqw var(--body)}
+#sectCouncil{list-style:none;display:grid;grid-template-rows:repeat(5,1fr);counter-reset:council}
+#sectCouncil::before{content:'✦ Cao Tầng Tông Môn ✦';position:absolute;top:1.4cqw;left:0;width:100%;text-align:center;font:700 2.6cqw var(--display);color:#ffe3a0}
+#sectCouncil li{display:flex;align-items:center;gap:1cqw;border-bottom:1px solid #b596ce33;white-space:nowrap}
+#sectCouncil li::before{counter-increment:council;content:counter(council);color:#e4c788;width:1.6cqw}
+#board,#merit{left:52%!important}
+#board h3,#merit h3{display:block!important;position:absolute;top:1.4cqw;left:0;right:0;margin:0;text-align:center;font:700 2.6cqw var(--display);color:#ffe3a0;letter-spacing:0;text-transform:none}
+#board ol,#merit ol{margin:0!important;padding:0!important;list-style:none;display:grid;grid-template-rows:repeat(5,1fr);gap:0!important;height:100%;counter-reset:ranking}
+#board li,#merit li{display:flex;align-items:center;gap:.7cqw;min-width:0;white-space:nowrap;border-bottom:1px solid #b596ce33;font-size:1.9cqw}
+#board li::before,#merit li::before{counter-increment:ranking;content:counter(ranking);color:#e4c788;min-width:1.8cqw}
+#board li span,#merit li span:last-child{margin:0 0 0 auto;float:none;color:#ffe099}
+#merit li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .empty,#merit .empty{font-size:1.6cqw}
+.sect-role{position:absolute;z-index:3;transform:translateX(-50%);padding:.4cqw 1cqw;background:linear-gradient(#462b68,#1c0c31);border:1px solid #c6a369;border-radius:2cqw;color:#ffe9af;font:600 1.65cqw var(--body);white-space:nowrap;pointer-events:none;box-shadow:0 0 1cqw #d4acff66}
+#plaque{display:none}#pills{top:580px;gap:12px}#pills .pill{font-size:22px;padding:5px 12px;background:var(--panel)}#guide{top:auto;bottom:20px;left:20px;width:480px;font-size:19px;padding:10px}#chant{top:1200px}#unmute{top:auto;bottom:105px;font-size:25px;padding:12px 22px}#gift{top:1190px}
+#top{top:30.5%}#top .chip{font-size:9px;padding:3px 7px}#feed{bottom:90px;width:40%}#feed .msg{font-size:10px}#toast{top:32%}
+@keyframes sect-glow{50%{opacity:.5;transform:translateY(-.5cqw)}}
+
+#sectCouncil li{justify-content:space-between;font-size:1.7cqw;gap:.6cqw}#sectCouncil li span:last-child{max-width:51%;overflow:hidden;text-overflow:ellipsis;color:#ffe099}#sectCouncil li::before{display:none}
+.sect-role{max-width:25%;overflow:hidden;text-overflow:ellipsis;font-size:1.35cqw}
+
+.sect-realm{display:block;font:500 1.3cqw var(--body);line-height:1.45;color:#e5c6ff;letter-spacing:0;white-space:nowrap}.sect-role{overflow:visible;max-width:28%;font-size:1.3cqw;text-align:center}.sect-role .sect-realm{font-size:1.15cqw}#sectCouncil li span:last-child{max-width:58%}#board li>span:first-of-type,#merit li>span:first-of-type{min-width:0;overflow:hidden;text-overflow:ellipsis}#board li,#merit li{font-size:1.7cqw}
+
+/* Smaller top boards, both still contain exactly five rows. */
+#sectCouncil,#board,#merit{top:8%!important;width:40.5%!important;height:18.5%!important;padding-top:4.7cqw!important;padding-left:1.5cqw!important;padding-right:1.5cqw!important}
+#sectCouncil{left:7%!important}#board,#merit{left:52.5%!important}
+#sectCouncil::before,#board h3,#merit h3{font-size:2.25cqw;top:1.2cqw}#sectCouncil li{font-size:1.5cqw}#board li,#merit li{font-size:1.5cqw}.sect-realm{font-size:1.15cqw}
+
+.sect-in-combat .sect-role{display:none}
+
+#sectBossNotice{position:absolute;z-index:20;left:5%;right:5%;top:31%;padding:2cqw;border:1px solid #f1cc77;border-radius:1.5cqw;background:linear-gradient(100deg,#3d183fee,#211338ee);color:#ffe3a0;text-align:center;font:600 2.4cqw var(--body);box-shadow:0 0 3cqw #9d66df66}
+.sect-in-combat #stage>:not(canvas){visibility:hidden;pointer-events:none}
+
+/* Subtle name glow, preserving the uploaded base layout and label shape. */
+.sect-role{isolation:isolate;animation:sect-name-soft-glow 3.8s ease-in-out infinite}
+.sect-role::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(110deg,transparent 35%,#ffffff20 50%,transparent 65%);animation:sect-name-soft-shine 4.5s ease-in-out infinite;transform:translateX(-120%)}
+@keyframes sect-name-soft-glow{50%{box-shadow:0 0 .8cqw #c5a5ef55}}
+@keyframes sect-name-soft-shine{0%,25%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.sect-role,.sect-role::after{animation:none}.sect-role::after{display:none}}
+
+/* Occupancy and elapsed time in the upper-left corner. */
+#pills{left:14px!important;right:auto!important;top:12px!important;justify-content:flex-start!important;gap:10px!important;z-index:6;max-width:95%}
+#pills .pill{font-size:20px;padding:5px 10px}#pills small{font-size:14px}
+#giftRateInfo{color:#ffe0a2;font-size:17px;margin-top:6px}
+
+/* Compact purple-and-gold gift notification. */
+#gift{left:18%!important;right:18%!important;top:1190px!important;padding:14px 22px!important;border:2px solid #dfbf78!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(66,31,98,.97),rgba(27,13,48,.97))!important;box-shadow:0 0 0 3px #5d3c7a66,inset 0 0 24px #b174de20,0 5px 20px #10091c99!important;overflow:hidden;pointer-events:none}
+#gift::before{content:"";position:absolute;inset:5px;border:1px solid #e3c57b55;border-radius:14px;pointer-events:none}
+#gift .who{font-size:28px!important;line-height:1.3;color:#ffe1a0!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #170b29}
+#gift .what{font-size:21px!important;line-height:1.35;margin-top:4px!important;color:#f8e7ff;overflow-wrap:anywhere}
+#gift .pray{font-size:17px!important;line-height:1.4;margin-top:6px!important;color:#d9c4ec!important;font-style:normal!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#gift.show{animation:sect-gift-appear .3s ease-out}
+@keyframes sect-gift-appear{from{filter:brightness(1.2)}to{filter:brightness(1)}}
+.msg.gift{background:linear-gradient(135deg,#45255bdc,#251335ee)!important;border:1px solid #d6b773!important;color:#f8e7ff}
+#toast{background:linear-gradient(135deg,#45255bf2,#251335f2)!important;border:1px solid #d6b773!important;padding:7px 11px!important;border-radius:12px;color:#ffe1a0;box-shadow:0 0 12px #9b65c333}
+@media(prefers-reduced-motion:reduce){#gift.show{animation:none}}
+
+/* Reference purple-gold panels, with live text above the empty frame artwork. */
+#sectCouncil,#board,#merit{box-sizing:border-box!important;top:8%!important;left:3%!important;width:46%!important;height:22%!important;padding:9.2cqw 2.1cqw 1.8cqw!important;border:0!important;border-radius:0!important;background:url("sect-council-frame.png") center/100% 100% no-repeat!important;box-shadow:none!important;overflow:visible!important}
+#board,#merit{left:51%!important;background-image:url("sect-ranking-frame.png")!important}
+#sectCouncil::before,#board h3,#merit h3{top:4.7cqw!important;font:700 2.65cqw var(--body)!important;color:#ffe193;text-shadow:0 2px 4px #150921;white-space:nowrap}
+#sectCouncil li,#board li,#merit li{border:0!important;gap:.7cqw!important;font:700 1.95cqw var(--body)!important;line-height:1.22;min-width:0}
+#sectCouncil li>span:first-child{flex:0 0 47%;font-size:1.95cqw}
+#sectCouncil li>span:last-child{flex:1;max-width:53%!important;color:#fff5ed;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#sectCouncil .sect-realm,#board .sect-realm,#merit .sect-realm{font:600 1.55cqw var(--body)!important;line-height:1.4}
+#board li>span:first-of-type,#merit li>span:first-of-type{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff5ed;margin:0!important}
+#board li>span:last-child,#merit li>span:last-child{flex:0 0 auto;font-size:1.8cqw;margin-left:.3cqw!important;color:#ffe38b}
+#board li::before,#merit li::before{box-sizing:border-box;display:grid;place-items:center;flex:0 0 3.3cqw;height:3.3cqw;min-width:3.3cqw;border:1px solid #dfbf81;border-radius:23%;background:linear-gradient(140deg,#65417d,#281239);color:#fff4df;font:bold 2.1cqw var(--body);text-shadow:0 1px 2px #251231}
+#board li:nth-child(-n+3)::before,#merit li:nth-child(-n+3)::before{border-radius:50%;box-shadow:0 0 0 .2cqw #d9ac5655;background:linear-gradient(130deg,#fff1a5,#bf7e13);color:#4f2a08;border-color:#ffe49c}
+#board li:nth-child(2)::before,#merit li:nth-child(2)::before{background:linear-gradient(130deg,#f9f6ff,#8a8da8);color:#302e46;border-color:#e8e6ff;box-shadow:0 0 0 .2cqw #d8d5ed44}
+#board li:nth-child(3)::before,#merit li:nth-child(3)::before{background:linear-gradient(130deg,#ffdfad,#ae5e35);color:#522c18;border-color:#efb478;box-shadow:0 0 0 .2cqw #d18c5644}
+#sectBossNotice{box-sizing:border-box;top:31%!important;left:3%!important;right:3%!important;min-height:4.7cqw;padding:1.1cqw 2.7cqw!important;isolation:isolate;overflow:hidden;border:0!important;border-radius:2cqw!important;background:linear-gradient(115deg,#391a49ee,#21152eee)!important;color:#ffe69f;font:700 2.15cqw var(--body)!important;text-shadow:0 1px 4px #210d36;box-shadow:0 0 1.5cqw #be82ed44;animation:sect-boss-aura 2s ease-in-out infinite}
+#sectBossNotice[hidden]{display:none!important}
+#sectBossNotice::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#fff0b92b 50%,transparent 65%);transform:translateX(-110%);animation:sect-boss-sweep 2.8s ease-in-out infinite;z-index:-1}
+#sectBossNotice.urgent{animation:sect-boss-aura .85s ease-in-out infinite;color:#fff2bd}
+@keyframes sect-boss-aura{50%{box-shadow:0 0 2.3cqw #dbaa655e,0 0 1cqw #b27aef77;text-shadow:0 0 .65cqw #d8ae9477}}
+@keyframes sect-boss-sweep{0%,15%{transform:translateX(-110%)}80%,100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){#sectBossNotice,#sectBossNotice.urgent,#sectBossNotice::after{animation:none}#sectBossNotice::after{display:none}}
+
+/* Khẩu quyết and gifts share the Boss Thiên Kiếp announcement treatment. */
+#chant,#gift{box-sizing:border-box;left:10%!important;right:10%!important;top:1190px!important;padding:1.5cqw 2.8cqw!important;min-height:7cqw;border:0!important;border-radius:2cqw!important;background:linear-gradient(115deg,#391a49ee,#21152eee)!important;box-shadow:0 0 1.5cqw #be82ed44!important;isolation:isolate;overflow:hidden;pointer-events:none;text-align:center;text-shadow:0 1px 4px #210d36}
+#gift::before{display:none!important}
+#chant h4{margin:0 0 .5cqw!important;font:700 2.1cqw var(--body)!important;letter-spacing:.03em!important;color:#ffe69f!important}
+#chant p{margin:0!important;font:600 2cqw var(--body)!important;line-height:1.4!important;color:#fff0dc!important;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#gift .who{font:700 2.4cqw var(--body)!important;color:#ffe69f!important;line-height:1.3!important}
+#gift .what{font:600 1.9cqw var(--body)!important;color:#fff0dc!important;line-height:1.35!important;margin-top:.3cqw!important}
+#gift .pray{font:500 1.65cqw var(--body)!important;color:#ddc9ef!important;line-height:1.35!important;margin-top:.4cqw!important}
+#chant.show,#gift.show{animation:sect-boss-aura 2s ease-in-out infinite!important}
+#chant::after,#gift::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#fff0b92b 50%,transparent 65%);transform:translateX(-110%);z-index:-1}
+#chant.show::after,#gift.show::after{animation:sect-boss-sweep 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#chant.show,#gift.show,#chant.show::after,#gift.show::after{animation:none!important}#chant::after,#gift::after{display:none}}
+
+
+/* High-contrast names and distinct podium colors for livestream readability. */
+#sectCouncil::before,#board h3,#merit h3{color:#fff0a6!important;text-shadow:0 2px 3px #130620,0 0 .7cqw #ffcb6555!important}
+#sectCouncil li>span:last-child,#board li>span:first-of-type,#merit li>span:first-of-type{font-weight:800!important;color:#fff8ed;text-shadow:0 1px 3px #14061f}
+#sectCouncil li:nth-child(1)>span:last-child,#board li:nth-child(1)>span:first-of-type,#merit li:nth-child(1)>span:first-of-type{color:#fff09b!important;text-shadow:0 1px 3px #14061f,0 0 .6cqw #ffd45177}
+#sectCouncil li:nth-child(2)>span:last-child,#board li:nth-child(2)>span:first-of-type,#merit li:nth-child(2)>span:first-of-type{color:#d9f7ff!important;text-shadow:0 1px 3px #14061f,0 0 .6cqw #91dcff66}
+#sectCouncil li:nth-child(3)>span:last-child,#board li:nth-child(3)>span:first-of-type,#merit li:nth-child(3)>span:first-of-type{color:#ffcf9f!important;text-shadow:0 1px 3px #14061f,0 0 .6cqw #ffae6466}
+
+/* Dragon-phoenix main courtyard heading from the supplied transparent artwork. */
+#sectCouncil,#board,#merit{top:18.2%!important}
+#sectBossNotice{top:41.3%!important}
+
+/* Compact header and balanced pair of courtyard leaderboards. */
+#sectCouncil,#board,#merit{top:15.5%!important;width:45.5%!important;height:21.5%!important}
+#sectCouncil{left:3.5%!important}
+#board,#merit{left:51%!important}
+#sectBossNotice{top:38.2%!important}
+
+/* Main courtyard: remove banner space and raise both leaderboards. */
+#sectCouncil,#board,#merit{top:4%!important}
+#sectBossNotice{top:26.7%!important}
+
+/* Lightweight gift text at the foot of the courtyard; no painted frame. */
+#gift{top:auto!important;bottom:4%!important;left:10%!important;right:10%!important;min-height:0!important;max-height:18%!important;padding:10px 16px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-shadow:0 2px 4px #100919,0 0 8px #100919!important;overflow:hidden!important}
+#gift.show{animation:none!important}
+#gift::before,#gift::after{display:none!important}
+
+/* Centered gift celebration, drawn with CSS instead of image frames. */
+#gift{top:52%!important;bottom:auto!important;left:12%!important;right:12%!important;max-height:22%!important;padding:4.6cqw 3cqw 2.4cqw!important;transform:translateY(-50%) scale(.96)!important;border:1.5px solid #dfbf78!important;border-radius:2cqw!important;background:radial-gradient(ellipse at 50% 0%,#69406aee,#24172ff5 75%)!important;box-shadow:0 7px 25px #10091c80,inset 0 0 0 4px #cfa15822!important;text-shadow:0 2px 4px #150b1f!important;transition:opacity .35s,transform .35s!important}
+#gift.show{transform:translateY(-50%) scale(1)!important}
+#gift::before{display:block!important;content:'✦ TẶNG QUÀ TIÊN MÔN ✦';position:absolute;top:1cqw;left:0;right:0;font:700 1.8cqw var(--body);letter-spacing:.12em;color:#f1d99e;background:none!important}
+#gift::after{display:none!important}
+#gift .who{font:800 3.4cqw var(--body)!important;color:#ffe492!important;line-height:1.25!important;text-shadow:0 0 7px #d5a23460!important;overflow-wrap:anywhere}
+#gift .what{font:700 2.3cqw var(--body)!important;color:#fff2d6!important;margin-top:.8cqw!important}
+#gift .pray{font:500 1.9cqw var(--body)!important;color:#e5d2ec!important;margin-top:1cqw!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Gift celebration: slightly lower with restrained animated gold accents. */
+#gift{top:58%!important}
+#gift.show{animation:gift-gold-aura 2.8s ease-in-out infinite!important}
+#gift::after{display:block!important;content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffe9ab20 48%,#fff5cf35 50%,transparent 65%);transform:translateX(-120%)}
+#gift.show::after{animation:gift-gold-sheen 3.6s ease-in-out infinite!important}
+#gift .who,#gift .what,#gift .pray{position:relative;z-index:1}
+@keyframes gift-gold-aura{0%,100%{filter:drop-shadow(0 0 3px #e5bb4430);border-color:#cda85e;box-shadow:0 7px 25px #10091c80,0 0 8px #e5bb4430,inset 0 0 0 4px #cfa15822}50%{filter:drop-shadow(0 0 10px #e5bb4460);border-color:#ffe4a0;box-shadow:0 7px 25px #10091c80,0 0 20px #e5bb4450,inset 0 0 0 4px #cfa15833}}
+@keyframes gift-gold-sheen{0%,20%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){#gift.show,#gift.show::after{animation:none!important}#gift::after{display:none!important}}
+
+/* Keep the gift panel directly above the comment-to-join guide. */
+#gift{top:auto!important;bottom:var(--gift-above-guide,240px)!important;transform:scale(.96)!important;transform-origin:50% 100%!important}
+#gift.show{transform:scale(1)!important}
+
+/* A single alternating ranking slot and a separate upcoming activity slot. */
+#sectCouncil,#board,#merit{left:3.5%!important;width:45.5%!important;top:4%!important;background-image:url("sect-council-frame.png")!important}
+#stage:not([data-board-view="ranking"]) #board,#stage:not([data-board-view="ranking"]) #merit{display:none!important}
+#stage[data-board-view="ranking"] #sectCouncil{display:none!important}
+#stage[data-board-view="ranking"] #board,#stage[data-board-view="ranking"] #merit{display:block!important}
+#sectActivity{position:absolute;z-index:4;box-sizing:border-box;top:4%;left:51%;width:45.5%;height:21.5%;padding:9.2cqw 2.1cqw 1.8cqw;background:url("sect-ranking-frame.png") center/100% 100% no-repeat;color:#fff0cc;pointer-events:none}
+#sectActivity h3{position:absolute;top:4.7cqw;left:0;right:0;margin:0;text-align:center;font:700 2.65cqw var(--body);color:#fff0a6;text-shadow:0 2px 3px #130620,0 0 .7cqw #ffcb6555}
+.activity-body{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4cqw;padding:0 1cqw}
+.activity-label{font:600 1.4cqw var(--body);letter-spacing:.15em;color:#c7b2dd}
+#sectActivityName{font:800 2.6cqw var(--body);line-height:1.4;color:#ffe39b;text-shadow:0 1px 4px #180c24;overflow-wrap:anywhere}
+.activity-body small{font:500 1.4cqw var(--body);line-height:1.6;color:#cfbde0;max-width:90%}
+
+#stage>#playerInfoCanvas{position:absolute;z-index:45;left:11%;top:28%;width:78%;height:auto;visibility:visible!important;pointer-events:none;border-radius:2cqw;filter:drop-shadow(0 12px 25px #0009)}
+#stage>#playerInfoCanvas[hidden]{display:none!important}
+
+#stage>#playerInfoCanvas{top:20%!important;width:86%!important;left:7%!important;pointer-events:auto;touch-action:manipulation}
+
+#stage>#playerInfoCanvas{top:4%!important}
+
+#stage>#equipmentSpinCanvas{position:absolute;z-index:43;left:auto;right:20px;top:auto;bottom:230px;width:36%;height:auto;visibility:visible!important;pointer-events:none;filter:drop-shadow(0 6px 15px #0008)}
+#equipmentSpinCanvas[hidden]{display:none!important}
+
+/* Vạn Bảo Luân: lower-right catalog, beside the comment guide. */
+#vanBaoLuan{position:absolute;z-index:4;right:20px;bottom:20px;width:45.5%;box-sizing:border-box;overflow:hidden;padding:1cqw 1.2cqw .7cqw;border:1px solid var(--vb-color,#d9e2ef);border-radius:1.3cqw;background:linear-gradient(135deg,#21182df2,#101a2bf2);box-shadow:0 4px 16px #08071170;color:#f2e4c9;pointer-events:none;contain:layout paint}
+.vb-header{display:flex;align-items:center;justify-content:space-between;gap:.8cqw;margin-bottom:.7cqw}.vb-header strong{font:800 2cqw var(--body);color:#ffe3a0;text-shadow:0 1px 3px #180b27}.vb-quality{font:700 1.3cqw var(--body);color:var(--vb-color);border:1px solid var(--vb-color);border-radius:99px;padding:.15cqw .8cqw}
+.vb-viewport{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}.vb-track{display:flex;width:max-content;animation:van-bao-scroll 18s linear infinite;will-change:transform}.vb-group{display:flex;gap:1cqw;padding-right:1cqw;flex-shrink:0}.vb-item{display:flex;flex-direction:column;align-items:center;gap:.3cqw;flex:0 0 7.5cqw;width:7.5cqw}.vb-item img{display:block;width:7.1cqw;height:7.1cqw;object-fit:contain;border-radius:.5cqw}.vb-item span{font:600 1.25cqw var(--body);line-height:1.5;color:var(--vb-color)}
+.vb-dots{display:flex;gap:.55cqw;justify-content:center;margin-top:.65cqw}.vb-dots span{width:.45cqw;height:.45cqw;border-radius:50%;background:#8a789955}.vb-dots .active{background:var(--vb-color);box-shadow:0 0 4px var(--vb-color)}
+@keyframes van-bao-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.vb-track{animation-duration:60s}}
+
+.vb-note{margin-top:.6cqw;padding-top:.5cqw;border-top:1px solid #d8bd7a33;text-align:center;font:700 1.25cqw var(--body);line-height:1.5;color:#ffe3a0;white-space:nowrap}
+
+
+/* V13.29.38 — HD Graphics V2: sharpen text/UI while battle scenes remain Full HD. */
+#stage,#stage *{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#stage canvas,#stage img{image-rendering:auto}
+#stage>#playerInfoCanvas,#stage>#equipmentSpinCanvas{image-rendering:auto;filter:drop-shadow(0 12px 25px #0009) saturate(1.02)}
+/* V13.18 — Tiên cảnh trăng sáng: hai bảng trên cao tầng / hoạt động.
+   Dùng gradient CSS, không tải thêm texture; các sự kiện và dữ liệu cũ giữ nguyên. */
+#sectCouncil,#board,#merit,#sectActivity{
+  box-sizing:border-box!important;
+  top:4.1%!important;
+  width:45.25%!important;
+  height:20.9%!important;
+  margin:0!important;
+  border:1.5px solid rgba(237,205,147,.88)!important;
+  border-radius:2.1cqw!important;
+  background-image:
+    radial-gradient(ellipse 100% 75% at 70% 0%,rgba(113,106,185,.31),transparent 72%),
+    linear-gradient(158deg,rgba(23,31,66,.94),rgba(22,19,53,.94) 52%,rgba(11,17,41,.95))!important;
+  background-size:100% 100%!important;
+  box-shadow:0 .45cqw 1.8cqw rgba(5,8,29,.57),inset 0 0 0 1px rgba(255,236,190,.16),inset 0 0 2.6cqw rgba(108,128,226,.1),0 0 1.4cqw rgba(130,158,246,.14)!important;
+  padding:6.8cqw 2.05cqw 1.75cqw!important;
+  color:#f8f2ff!important;
+  overflow:hidden!important;
+  isolation:isolate;
+  pointer-events:none;
+}
+#sectCouncil{left:3.5%!important;right:auto!important}
+#board,#merit{left:3.5%!important;right:auto!important}
+#sectActivity{left:51.25%!important;right:auto!important}
+#sectCouncil::after,#board::after,#merit::after,#sectActivity::after{
+  content:"";position:absolute;pointer-events:none;z-index:0;
+  top:4.85cqw;left:3.2cqw;right:3.2cqw;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(234,198,130,.8) 17%,rgba(157,194,255,.8) 50%,rgba(234,198,130,.8) 83%,transparent);
+  box-shadow:0 0 .7cqw rgba(246,210,148,.25);
+}
+#sectCouncil::before,#board h3,#merit h3,#sectActivity h3{
+  box-sizing:border-box!important;
+  position:absolute!important;
+  top:1.75cqw!important;left:2cqw!important;right:2cqw!important;
+  width:auto!important;margin:0!important;
+  font:800 2.45cqw var(--body)!important;
+  line-height:1.4!important;letter-spacing:.025em!important;
+  text-align:center!important;color:#ffebb9!important;
+  text-shadow:0 2px 4px rgba(5,7,25,.9),0 0 .7cqw rgba(250,207,127,.34)!important;
+  white-space:nowrap;
+}
+#sectCouncil::before{content:'✦ CAO TẦNG TÔNG MÔN ✦'!important}
+#sectActivity h3{font-size:2.55cqw!important}
+#sectCouncil li,#board li,#merit li{
+  position:relative;z-index:1;
+  min-height:0;align-items:center!important;
+  border:0!important;border-bottom:1px solid rgba(172,171,211,.14)!important;
+  padding:0 .55cqw!important;
+  font-size:1.72cqw!important;line-height:1.3!important;
+  color:#e9eafa!important;
+}
+#sectCouncil li:last-child,#board li:last-child,#merit li:last-child{border-bottom:0!important}
+#sectCouncil li>span:first-child{flex:0 0 47%!important;font-size:1.67cqw!important;color:#cbdcff!important}
+#sectCouncil li>span:last-child{flex:1!important;max-width:53%!important;color:#fff4df!important;text-align:right!important}
+#sectCouncil li:nth-child(1)>span:last-child{color:#ffe49e!important}
+#sectCouncil li:nth-child(2)>span:last-child{color:#cceaff!important}
+#sectCouncil li:nth-child(3)>span:last-child{color:#ffd0ac!important}
+#sectCouncil .sect-realm,#board .sect-realm,#merit .sect-realm{font-size:1.3cqw!important;line-height:1.25!important;color:#beb7df!important}
+#board li::before,#merit li::before{flex-basis:2.8cqw!important;min-width:2.8cqw!important;height:2.8cqw!important;font-size:1.65cqw!important}
+#board li>span:last-child,#merit li>span:last-child{color:#ffe5ae!important}
+#sectActivity .activity-body{
+  position:relative;z-index:1;
+  box-sizing:border-box!important;
+  width:100%;height:100%;
+  padding:0!important;margin:0!important;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:stretch!important;
+  gap:.52cqw!important;
+}
+#sectActivity .activity-event{
+  min-height:0!important;
+  flex:1 1 0;
+  border:1px solid rgba(167,184,226,.22)!important;
+  border-radius:.75cqw!important;
+  background:linear-gradient(100deg,rgba(52,57,104,.35),rgba(23,30,69,.38))!important;
+  box-shadow:inset 0 1px rgba(233,240,255,.05)!important;
+  padding:.35cqw .7cqw!important;
+  gap:.55cqw!important;
+}
+#sectActivity .activity-event .activity-icon{flex-basis:2.55cqw!important;width:2.55cqw!important;height:2.55cqw!important;font-size:2cqw!important}
+#sectActivity .activity-event b{font-size:1.72cqw!important;color:#f5f1ff!important}
+#sectActivity .activity-event .activity-info{min-width:6.8cqw!important;gap:.2cqw!important}
+#sectActivity .activity-event .activity-time{font-size:1.78cqw!important;color:#c6defc!important}
+#sectActivity .activity-event small{font-size:1.27cqw!important}
+#sectActivity .activity-event.running{border-color:rgba(255,220,143,.65)!important;background:linear-gradient(105deg,rgba(113,71,89,.5),rgba(73,57,111,.52))!important}
+#sectActivity .activity-event.running b,#sectActivity .activity-event.running .activity-time{color:#ffe7a3!important}
+#sectActivity .activity-event.pending{border-color:rgba(230,188,124,.4)!important}
+#sectActivity .activity-label{font-size:1.4cqw!important;color:#b9c8ec!important}
+#sectActivityName{font-size:2.3cqw!important;color:#ffe4b1!important}
+#sectActivity .activity-body>small{font-size:1.35cqw!important;color:#d7d7f0!important}
+@media(prefers-reduced-motion:reduce){#sectCouncil,#board,#merit,#sectActivity{transition:none!important;animation:none!important}}

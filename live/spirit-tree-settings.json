@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "everyMin": 15,
+  "durationSec": 180,
+  "goal": 500,
+  "reward": 1000
+}

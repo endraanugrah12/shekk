@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiên Môn · Đài Điều Hành</title>
+
+<style>
+/* Layout: three columns of cards (connection · interaction · sound/scene) over a status bar; collapses to one column on narrow windows. */
+:root{
+  --bg:#140b07; --card:#1f120b; --card2:#2a180e; --fg:#f3e5cb; --muted:#b39a78; --line:#4a2e1a;
+  --gold:#e2b04f; --red:#8f2a1a; --green:#2f7a4a; --display:"TienMon VN",Georgia,serif; --body:"TienMon VN",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);padding:18px max(16px,env(safe-area-inset-right)) 30px max(16px,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+h1{font-family:var(--display);font-size:24px;margin:0;color:var(--gold)}
+.status{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.chip.ok{border-color:var(--green);color:#9fe0b4}.chip.bad{border-color:#a33;color:#f3a3a3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;min-width:0}
+.card h2{margin:0;font:600 15px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+.hint{color:var(--muted);font-size:12px}
+label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--fg);background:#0f0805;border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 0;min-width:0}
+.row.tight>*{flex:0 0 auto}
+button{font:600 13px var(--body);color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button.primary{background:var(--green);border-color:#3f9a60}
+button.gold{background:#6b4a14;border-color:var(--gold)}
+button.red{background:var(--red);border-color:#b84a33}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fg)}
+.check input{width:auto}
+#people{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#people table{width:100%;border-collapse:collapse;font-size:13px}
+#people td{padding:5px 8px;border-bottom:1px solid #2e1c10}
+#people td:last-child{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+#log{height:220px;overflow:auto;background:#0b0604;border:1px solid var(--line);border-radius:10px;padding:8px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+
+:root{--bg:#100b20;--card:#201534;--card2:#302045;--fg:#f6edff;--muted:#baa6d1;--line:#56406f;--gold:#ebcc88;--red:#743b68;--green:#386979}
+body{background:radial-gradient(ellipse at top,#382052 0,transparent 60%),#100b20;max-width:1600px;margin:auto}
+header{padding:20px;border:1px solid #77538e;border-radius:18px;background:linear-gradient(110deg,#342045,#181126);box-shadow:0 8px 30px #08041170}
+h1{font-size:26px;letter-spacing:.04em}.card{background:linear-gradient(155deg,#251936,#181125);box-shadow:0 8px 22px #08041150;border-top:2px solid #b89b64}.card h2{color:#f2d48e;text-transform:none;letter-spacing:0;padding-top:6px}input,select,textarea,#log{background:#130d21}button{background:#38264d}button.primary{background:#36596b;border-color:#6592a5}button.gold{background:#604933}.chip{background:#20152f}#people td{border-bottom-color:#463153}#people small{display:block;color:#cbb1e7;font-size:11px}.quick-lines{display:flex;gap:6px;flex-wrap:wrap}.quick-lines button{font-size:12px;padding:7px 9px}
+#people .kick{padding:3px 8px;font-size:11px;margin-left:8px;vertical-align:middle}#people td:last-child{white-space:nowrap}#kickedBox{display:grid;gap:6px}#kickedBox .k{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:9px}#kickedBox button{font-size:11px;padding:3px 8px}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}header{padding:14px}h1{font-size:21px}}
+
+
+/* Control desk with persistent left navigation. */
+:root{--bg:#0e0b17;--card:#1b1528;--card2:#2a203c;--line:#3c304d;--gold:#edce8c;--muted:#ad9cbd}
+html{scroll-behavior:smooth}body{max-width:none;margin:0;padding:28px 32px 36px 284px;background:radial-gradient(ellipse at 75% 0,#32213e55,transparent 55%),#0e0b17}
+[hidden]{display:none!important}
+.control-sidebar{position:fixed;inset:0 auto 0 0;width:248px;padding:30px 18px 20px;display:flex;flex-direction:column;z-index:30;background:linear-gradient(180deg,#20172e,#120f1c);border-right:1px solid #49364d;box-shadow:12px 0 40px #08050c30}
+.control-brand{display:flex;align-items:center;gap:12px;padding:0 10px 28px;border-bottom:1px solid #ffffff0d}.brand-mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid #c8a86b70;border-radius:13px;background:#d4ac4812;color:#f4d797;font-size:24px}.control-brand strong{display:block;font-size:17px;color:#f2d89e;letter-spacing:.08em}.control-brand small{font-size:11px;color:#a897b8;letter-spacing:.12em}
+.nav-caption{margin:24px 12px 12px;font-size:10px;font-weight:700;letter-spacing:.16em;color:#907e9f}.control-nav{display:grid;gap:7px}.control-nav button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;background:transparent;color:#bbaac9;text-align:left;padding:12px 14px;border-radius:11px;font-weight:500}.control-nav button:hover{background:#ffffff06;border-color:#7b5c7733}.control-nav button[aria-current="page"]{color:#f5dda8;background:linear-gradient(100deg,#64442e50,#b48c4110);border-color:#b58b4155;box-shadow:inset 3px 0 #dfbf7a}.nav-icon{width:22px;text-align:center;font-size:16px;color:#c9afda}.control-sidebar .sidebar-foot{margin-top:auto;padding:22px 12px 0;color:#9988aa;font-size:11px;line-height:1.9;border-top:1px solid #ffffff0d}.sidebar-foot b{color:#e7c98b;font-weight:600}
+header{position:relative;margin:0 0 22px;padding:22px 26px;background:linear-gradient(115deg,#302039aa,#1b1526);border:1px solid #62465c70;border-radius:17px;box-shadow:none}h1{font-size:23px;letter-spacing:0}.status{gap:7px}.chip{font-size:11px;padding:5px 10px}.grid{display:block;max-width:1200px;margin:auto}.card{padding:28px;gap:14px;border:1px solid #5b455655;border-top:2px solid #c1a06b88;border-radius:17px;background:linear-gradient(135deg,#21192f,#161221);box-shadow:0 14px 40px #00000020}.card h2{font-size:18px;padding:0 0 9px;border-bottom:1px solid #ffffff0b}.card h2:not(:first-child){margin-top:18px;font-size:15px}label{font-size:13px;gap:7px}input,select,textarea{padding:11px 13px;background:#100d19;border-color:#45354e;border-radius:10px}input:focus,select:focus,textarea:focus{border-color:#d9b776;outline:1px solid #d9b77640}button{padding:11px 15px}button.primary{background:#305f57;border-color:#50847a}button.gold{background:linear-gradient(110deg,#735833,#54412a);color:#fff1cb}.hint{line-height:1.7;margin:0;font-size:12px}.row{gap:12px}.row>*{flex-basis:180px}#people{max-height:60vh}#people td{padding:14px 12px}#log{height:60vh;padding:16px;line-height:1.8}footer{margin-left:auto;max-width:1200px}
+.page-kicker{color:#95849f;font-size:11px;letter-spacing:.13em;margin-bottom:8px}.control-page-heading{max-width:1200px;margin:0 auto 18px}.control-page-heading h2{font-size:26px;margin:0;color:#f1e9f8;font-weight:650}.control-page-heading p{margin:6px 0 0;color:#a897b8;font-size:13px}
+@media(min-width:1500px){body{padding-right:6vw;padding-left:calc(248px + 6vw)}}
+@media(max-width:1000px){body{padding:18px 18px 28px 240px}.control-sidebar{width:220px;padding:24px 12px}.card{padding:20px}header{align-items:flex-start;gap:16px}h1{font-size:20px}}
+@media(max-width:720px){body{padding:0 14px 24px}.control-sidebar{position:relative;width:auto;inset:auto;margin:0 -14px 18px;padding:16px 14px;display:block;border:0;border-bottom:1px solid #49364d}.control-brand{padding:0 0 14px;border:0}.brand-mark{width:35px;height:35px}.control-brand strong{font-size:14px}.nav-caption,.sidebar-foot{display:none!important}.control-nav{display:flex;overflow-x:auto;gap:7px;padding-bottom:4px}.control-nav button{white-space:nowrap;width:auto;padding:9px 11px;font-size:12px;flex:none}.nav-icon{width:15px;font-size:13px}header{padding:16px;margin-bottom:20px}.card{padding:18px}.control-page-heading h2{font-size:22px}.row>*{flex-basis:140px}}
+
+/* Quiet midnight palette; warm gold identifies the selected section. */
+:root{--bg:#0f141d;--card:#171f2b;--card2:#202c3d;--line:#344153;--fg:#e5eaf2;--muted:#a3afc0;--gold:#d8bb7c;--red:#77434d;--green:#386f69}
+body{background:radial-gradient(ellipse at 75% 0,#26374f22,transparent 55%),#0f141d;color:var(--fg)}
+.control-sidebar{background:linear-gradient(180deg,#171f2c,#111721);border-right:1px solid #2b3545;box-shadow:8px 0 28px #05080e22}
+.control-brand{border-bottom-color:#ffffff0a}.control-brand strong{color:#e1e8f2;font-weight:650}.control-brand small,.nav-caption{color:#94a2b6}.brand-mark{background:#29364b;border-color:#46546a;color:#c5d7ee;border-radius:12px}
+.control-nav{gap:7px}.control-nav button{color:#b0bdcf;border-radius:10px;transition:background .18s,color .18s,border-color .18s}.control-nav button:hover{background:#243145;border-color:#3b4c63;color:#f2f5fa}.control-nav .nav-icon{color:#91a7c4}
+.control-nav button[aria-current="page"]{background:linear-gradient(110deg,#d8bd82,#c6a866);color:#192332;border-color:#e4cb96;box-shadow:inset 3px 0 #f3dfb2;font-weight:700}.control-nav button[aria-current="page"] .nav-icon{color:#29384a}
+.control-sidebar .sidebar-foot{color:#a1aec0;border-top-color:#ffffff0a}.sidebar-foot b{color:#d8bd82}
+header{background:linear-gradient(115deg,#1d293a,#161f2d);border-color:#354154;border-radius:16px;box-shadow:0 8px 24px #00000015}h1{color:#e1e9f5}.chip{background:#131c29;border-color:#334258;color:#b9c8dc;border-radius:8px}.chip.ok{color:#9bd4be;border-color:#426c5e}.chip.bad{color:#e5a6ab;border-color:#87545c}
+.page-kicker{color:#9aaac0}.control-page-heading h2{color:#edf1f7;letter-spacing:-.02em}.control-page-heading p{color:#a3afc0}
+.card{background:linear-gradient(135deg,#1b2533,#161e2a);border:1px solid #344153;border-top:2px solid #697c98;border-radius:16px;box-shadow:0 12px 32px #03060b28}.card h2{color:#d8bd82;border-bottom-color:#ffffff0b;font-weight:650}.hint,label{color:#abb7c8}
+input,select,textarea,#log{background:#101823;color:#e7edf6;border-color:#38475c;border-radius:9px}input::placeholder,textarea::placeholder{color:#8292a9}input:focus,select:focus,textarea:focus{border-color:#8da6ca;outline:2px solid #8da6ca20}
+button{background:#26354b;border-color:#41526c;color:#dde7f5;transition:background .18s,border-color .18s}button:hover{background:#30425c;border-color:#7c94b5}button.gold{background:linear-gradient(110deg,#d8bd82,#c6a866);border-color:#e3cd9c;color:#192332}button.primary{background:#345e63;border-color:#5d8b8c;color:#edf7f5}button.red{background:#693d48;border-color:#986573;color:#f8e8ed}button:disabled{opacity:.45;cursor:not-allowed}
+#people,#kickedBox .k{border-color:#364459}#people td{border-bottom-color:#2f3b4e}#people tr:nth-child(even){background:#24314726}#people small{color:#a7bbd5}#people td:last-child{color:#d8bd82}.quick-lines button{background:#253449}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#d8bd82}
+*{scrollbar-width:thin;scrollbar-color:#43536a #121b28}
+@media(max-width:720px){.control-sidebar{border-bottom-color:#2b3545}}
+
+/* Keep every arena reachable on short desktop windows. */
+@media(min-width:721px){
+ .control-sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ .control-sidebar>.control-brand,.control-sidebar>.nav-caption,.control-sidebar>.control-nav,.control-sidebar>.sidebar-foot{flex-shrink:0}
+}
+
+
+/* V13.11: facelift only; existing encounter controls and IDs are unchanged. */
+#encounterSettings{background:linear-gradient(155deg,#281c16,#171b2c 70%);border:1px solid #987646;box-shadow:inset 0 1px #ffe2a02a,0 8px 22px #0005;gap:14px}
+#encounterSettings h2{font-family:var(--display);font-size:19px;color:#ffe09c;text-transform:none;letter-spacing:.035em}
+#encounterSettings .en-control-hero{border-radius:12px;padding:14px;background:radial-gradient(circle at 95% 0,#b58b3333,transparent 50%),#0c1423;border:1px solid #ac82495c;display:grid;gap:5px}
+#encounterSettings .en-control-hero .en-kicker{font-size:11px;letter-spacing:2px;color:#dbb972}
+#encounterSettings .en-control-hero p{margin:0;font-size:12px;color:#d3c3a7}
+#encounterSettings .en-grade-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#encounterSettings .en-grade-tile{background:#0d1523;border:1px solid #6c5a4a;border-radius:10px;padding:9px 6px;text-align:center;display:grid;gap:3px}
+#encounterSettings .en-grade-tile strong{font-size:14px}
+#encounterSettings .en-grade-tile span{font-size:11px;color:#c1b7aa}
+#encounterSettings .en-grade-tile.blue{border-color:#80e9ff66}#encounterSettings .en-grade-tile.blue strong{color:#80e9ff}
+#encounterSettings .en-grade-tile.purple{border-color:#d7a0ff66}#encounterSettings .en-grade-tile.purple strong{color:#d7a0ff}
+#encounterSettings .en-grade-tile.gold{border-color:#ffe07188}#encounterSettings .en-grade-tile.gold strong{color:#ffe071}
+#encounterSettings .en-control-section{display:grid;gap:8px;background:#080f1b85;border:1px solid #a085473f;border-radius:10px;padding:11px}
+#encounterSettings .en-control-section h3{margin:0;color:#ffe09c;font-size:13px}
+#encounterSettings table{width:100%;border-collapse:collapse}
+#encounterSettings table th,#encounterSettings table td{padding:8px 5px;text-align:left;border-bottom:1px solid #ffffff1a}
+#encounterSettings table th{font-size:11px;color:#eecf97}
+#encounterSettings .en-note{font-size:11px;color:#c7bda9;line-height:1.5}
+
+</style>
+<link rel="stylesheet" href="/assets/vietnamese-font.css">
+<style>
+/* Hắc Ngọc control desk */
+:root{--bg:#080d13;--card:#101d24;--card2:#1b3034;--fg:#f0f2f5;--muted:#b7cbc9;--line:#405853;--gold:#e1c389;--green:#255e50;--red:#783c42}
+body{background:#080d13}.control-sidebar{background:linear-gradient(180deg,#162d31,#080d13);border-color:#405853;box-shadow:none}header,.card{background:linear-gradient(145deg,#17292e,#101820);border-color:#455d59;box-shadow:none}.card h2,h1{color:#e1c389}input,select,textarea,#log{background:#080f15;color:#f0f2f5;border-color:#405853}.control-nav button:hover,.control-nav button.active{background:#263b39;border-color:#a58b55}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#e1c389}.hint,label{color:#b7cbc9}
+</style>
+</head>
+<body>
+<aside class="control-sidebar" aria-label="Menu điều khiển">
+<div class="control-brand"><span class="brand-mark">✦</span><div><strong>THIÊN MÔN</strong><small>ĐÀI ĐIỀU HÀNH</small></div></div>
+<div class="nav-caption">QUẢN LÝ PHIÊN LIVE</div><nav class="control-nav" aria-label="Các mục điều khiển">
+<button type="button" data-panel="connection"><span class="nav-icon">◈</span>Kết nối LIVE</button>
+<button type="button" data-panel="players"><span class="nav-icon">♙</span>Quản lý đạo hữu</button>
+<button type="button" data-panel="simulation"><span class="nav-icon">✧</span>Diễn luyện</button>
+<button type="button" data-panel="sound"><span class="nav-icon">♫</span>Âm thanh & tiên cảnh</button>
+<button type="button" data-panel="boss"><span class="nav-icon">⚔</span>Boss Thiên Kiếp</button>
+<button type="button" data-panel="faction"><span class="nav-icon">⚔</span>Tiên Ma Đại Chiến</button>
+<button type="button" data-panel="tree"><span class="nav-icon">🌳</span>Linh Thụ Giáng Thế</button>
+<button type="button" data-panel="treasure"><span class="nav-icon">🎁</span>Bí Cảnh Tầm Bảo</button>
+<button type="button" data-panel="survival"><span class="nav-icon">✦</span>Loạn Đấu Sinh Tồn</button>
+<button type="button" data-panel="luanVo"><span class="nav-icon">⚔</span>Tiên Môn Luận Võ</button>
+<button type="button" data-panel="pvp"><span class="nav-icon">🏆</span>Tỉ Thí 1v1 · Xếp hạng PvP</button>
+<button type="button" data-panel="abyss"><span class="nav-icon">☠</span>Bí Cảnh Thâm Uyên</button>
+<button type="button" data-panel="island"><span class="nav-icon">🏝</span>Đảo Săn Boss</button>
+<button type="button" data-panel="songTu"><span class="nav-icon">♡</span>Tiên Duyên Cốc</button>
+<button type="button" data-panel="forge"><span class="nav-icon">⚒</span>Thần Binh Các</button>
+<button type="button" data-panel="spin"><span class="nav-icon">◎</span>Vòng quay trang bị</button>
+<button type="button" data-panel="conversion"><span class="nav-icon">◇</span>Tu vi · Quà · Tim</button>
+<button type="button" data-panel="encounters"><span class="nav-icon">✦</span>Duyên gặp kỳ ngộ</button>
+<button type="button" data-panel="logs"><span class="nav-icon">☷</span>Nhật ký hoạt động</button>
+</nav><div class="sidebar-foot">Gia nhập: <b>thả tim</b><br>Hoặc gõ: <b>tuluyen / Tu luyện</b><br>Tu luyện: <b>+2 tu vi / 10 giây</b><br>Camera cá nhân: <b>xemtoi</b><br>Thông tin nhân vật: <b>thongtin</b><br>Hòm đồ: <b>#homdo</b><br>Nhiệm vụ: <b>#nhiemvu</b><br>Nhiệm vụ tuần: <b>#nhiemvu tuan</b><br>Đồ trùng: <b>#phangiai</b></div></aside>
+<header>
+  <h1>Thiên Môn · Đài Điều Hành</h1>
+  <div class="status">
+    <span class="chip" id="srv">Máy chủ: …</span>
+    <span class="chip" id="tt">TikTok: chưa kết nối</span>
+    <span class="chip" id="cnt">0 đạo hữu</span>
+  </div>
+</header>
+
+<div class="control-page-heading"><div class="page-kicker">KHÔNG GIAN ĐIỀU HÀNH</div><h2 id="controlPageTitle">Kết nối LIVE</h2><p id="controlPageHint">Kết nối phòng LIVE và mở sân chính.</p></div>
+<div class="grid">
+  <section class="card">
+    <h2>1 · Khai mở tiên môn · TikTok LIVE</h2>
+    <label for="uid">Tài khoản TikTok đang phát LIVE</label>
+    <div class="row"><input id="uid" placeholder="@tenkenhcuaban" autocomplete="off"><button class="primary" id="btnConnect">Kết nối</button><button id="btnDisconnect">Ngắt</button></div>
+    <p class="hint">Chỉ đọc sự kiện công khai của phòng live (bình luận, quà, tim). Không cần mật khẩu hay cookie TikTok. Phải bật LIVE trước rồi mới kết nối.</p>
+    <button class="gold" id="btnOverlay">Mở sân chính tiên môn · 9:16</button>
+    <p class="hint">Trong TikTok LIVE Studio: Add source → Window capture → chọn cửa sổ overlay. Bấm "bật âm thanh" một lần trong cửa sổ đó.</p>
+    <h2>Đạo hữu trong tiên môn</h2>
+    <div id="people"><table><tbody id="peopleBody"><tr><td class="hint">Chưa có đạo hữu nhập môn</td><td></td></tr></tbody></table></div>
+    <p class="hint">Bấm “Mời ra” để đưa đạo hữu khỏi sân. Người bị mời ra không tự vào lại khi bình luận, tặng quà hay vào LIVE cho đến khi bạn cho phép.</p>
+    <p class="hint" id="saveInfo" role="status">Dữ liệu cảnh giới: đang tải…</p><div class="row tight"><button type="button" id="btnSaveNow">Lưu dữ liệu ngay</button><button type="button" id="btnBackupNow">💾 Tạo bản sao lưu an toàn</button></div><p class="hint" id="backupStatus" role="status">Bản sao lưu sẽ nằm trong thư mục live/backups. Tối đa giữ 10 bản tự tạo.</p>
+    <div id="kickedBox" hidden><h2>Đã mời ra khỏi sân</h2><div id="kickedList"></div><button id="btnUnkickAll">Cho tất cả vào lại</button></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Diễn luyện tiên thuật</h2>
+    <label for="simName">Đạo danh thử nghiệm</label>
+    <input id="simName" value="Vân Tiêu">
+    <label for="simText">Khẩu lệnh / lời đạo hữu</label>
+    <input id="simText" value="tuluyen">
+    <div class="row"><button id="btnChat">Truyền khẩu lệnh</button></div>
+    <div class="row">
+      <button data-gift="Linh thạch" data-dia="1">Linh thạch · 1</button>
+      <button data-gift="Tụ linh đan" data-dia="30">Tụ linh đan · 30</button>
+      <button data-gift="Linh bảo tím" data-dia="99">Thử quà 99 xu · 100% Tím</button><button class="gold" data-gift="Thiên cơ lệnh" data-dia="199">Thử quà 199 xu · 100% Vàng</button><button class="red" data-gift="Linh bảo đỏ" data-dia="299">Thử quà 299 xu · 100% Đỏ</button>
+    </div>
+    <p class="hint">Gõ <b>kiếm tu · tiên tu · ma tu · yêu tu</b> để chọn hệ. Gõ <b>đánh · tuyệt chiêu</b> để thi triển.</p>
+    <p class="hint">Chọn đạo danh ở trên rồi bấm quà 199/299 xu để thử vòng quay. Gõ <b>#homdo</b> để xem kho của nhân vật thử nghiệm.</p><h2>Triệu tập đệ tử thử nghiệm</h2>
+    <div class="row"><button data-fill="15">15</button><button data-fill="36">36</button><button data-fill="50">50</button><button data-fill="60">60</button></div>
+    <button class="red" id="btnClear">Giải tán đệ tử khỏi sân</button>
+    <h2>Đệ tử mô phỏng</h2>
+    <div class="row">
+      <label>Số đệ tử mô phỏng<input id="botN" type="number" min="1" max="60" value="12"></label>
+      <label>Nhịp<select id="botPace"><option value="slow">Chậm</option><option value="mid" selected>Vừa</option><option value="fast">Nhanh</option></select></label>
+      <button id="btnBots">Bật đệ tử mô phỏng</button>
+    </div>
+    <p class="hint">Đệ tử mô phỏng chỉ dùng diễn luyện trên màn hình, không phải người xem TikTok thật.</p>
+  </section>
+
+  <section class="card">
+    <h2>3 · Truyền âm · Linh nhạc</h2><p class="hint">Các giọng đọc dùng chung hàng chờ, mỗi lần chỉ đọc một câu. Khi đọc tự hạ nhạc và hiệu ứng; câu hết hạn được bỏ qua.</p><button id="voiceClear">Dừng đọc và xóa hàng chờ</button><label class="check"><input id="welcomeVoice" type="checkbox" checked> AI chào người mới / quay lại · một lần mỗi lượt vào sân, tối đa 5 giây</label>
+    <div class="row">
+      <label>Giọng<select id="voice"><option value="vi-VN-NamMinhNeural">Nam Minh (nam)</option><option value="vi-VN-HoaiMyNeural">Hoài My (nữ)</option></select></label>
+      <label>Độ trầm (Hz)<input id="pitch" type="number" step="1" value="-18"></label>
+      <label>Tốc độ (%)<input id="rate" type="number" step="1" value="-20"></label>
+    </div>
+    <label>Âm lượng AI (0–100)<input id="voiceVolume" type="number" min="0" max="100" value="85"></label><div class="row"><button id="voicePreview">Tạo giọng thử (chỉ bảng điều khiển)</button><audio id="voiceSample" controls preload="none" style="max-width:100%"></audio></div><p id="voiceStatus" role="status" class="hint">Chưa thử giọng. Mở overlay và bật âm thanh để truyền âm lên LIVE.</p><label for="sayText">Lời truyền âm của tông môn</label>
+    <textarea id="sayText">Chư vị đạo hữu, tiên môn đã mở. Hãy tĩnh tâm tụ khí, chuyên cần tu luyện, cùng nhau vấn đạo phi thăng!</textarea>
+    <div class="quick-lines"><button type="button" data-line="Hoan nghênh chư vị đạo hữu nhập môn. Chọn hệ tu luyện, tụ khí ngưng thần, cùng tiến bước trên tiên lộ.">Tiếp dẫn</button><button type="button" data-line="Tâm định thì khí tụ, khí tụ thì đạo sinh. Chư vị hãy chuyên tâm tu luyện, từng bước đột phá cảnh giới.">Tu luyện</button><button type="button" data-line="Linh lực hội tụ! Chư vị đạo hữu, vận chuyển công pháp, thi triển tuyệt chiêu!">Thi triển</button><button type="button" data-line="Tiên môn trọng thực lực. Đạo hữu có tu vi cao nhất sẽ nắm giữ chức Tông Chủ.">Tranh chức</button><button type="button" data-line="Hôm nay luận đạo đến đây. Chúc chư vị đạo tâm vững bền, tiên lộ hanh thông. Hẹn ngày tái ngộ!">Kết phiên</button></div>
+    <div class="row"><button class="primary" id="btnSay">Truyền âm lên LIVE</button><button id="btnChant">Đọc khẩu quyết ngay</button></div>
+    <div class="row tight">
+      <label class="check"><input type="checkbox" id="music" checked> Linh nhạc nền</label>
+      <label class="check"><input type="checkbox" id="mo" checked> Nhịp linh âm</label>
+      <label class="check"><input type="checkbox" id="autoChant" checked> Tự đọc khẩu quyết</label>
+    </div>
+    <div class="row"><label>Chọn nhạc nền<select id="musicMode"><option value="alternate">Luân phiên 2 bài</option><option value="first">Nhạc 1 – bản cũ</option><option value="second">Nhạc 2 – Vấn Đạo Sơn Hà</option><option value="random">Bắt đầu ngẫu nhiên</option></select></label><label>Âm lượng nhạc (0–100)<input id="musicVolume" type="number" min="0" max="100" value="25"></label></div>
+    <div class="row tight"><label class="check"><input id="musicFade" type="checkbox" checked> Chuyển bài mượt 3 giây</label><label class="check"><input id="musicDuck" type="checkbox" checked> Hạ nhạc khi AI đọc</label></div>
+    <div class="row">
+      <label>Nhịp linh âm (BPM)<input id="moBpm" type="number" min="20" max="120" value="52"></label>
+      <label>Truyền khẩu quyết mỗi (phút)<input id="chantEveryMin" type="number" min="1" max="60" value="3"></label>
+    </div>
+    <div class="row"><button id="btnBell">✦ Phát linh âm</button><button id="btnMo">Điểm linh nhịp</button></div>
+    <h2>Đột phá trực tiếp tại sân chính</h2><label class="check"><input id="breakthroughSound" type="checkbox" checked> Âm thanh sấm sét và linh khí đột phá</label><label>Âm lượng đột phá (0–100)<input id="breakthroughVolume" type="number" min="0" max="100" value="70"></label><label class="check"><input id="breakthroughVoice" type="checkbox" checked> Bật giọng AI đột phá · đọc nhanh tối đa 5 giây</label><p class="hint">Đột phá tự hiện thông báo, sét giáng xuống nhân vật và tên vàng kim trong 5 giây. Bật âm thanh ở sân chính để nghe.</p><h2>Thiết lập tiên cảnh</h2>
+    <label>Danh xưng tiên môn<input id="title" value="Tiên Môn · Sân Chính"></label>
+    <label>Đạo ngôn tông môn<input id="subtitle" value="Tĩnh tâm tu luyện · Vấn đạo phi thăng"></label>
+    <div class="row">
+      <label>Số vị trí tu luyện<select id="seatMode"><option value="60">60 người · cố định</option></select></label><p class="hint">Đầy sân: người mới vào thay bot trước, sau đó thay người lâu nhất không chat, thả tim hoặc tặng quà. Tu vi và trang bị được lưu; tương tác lại có thể vào sân. TikTok không báo chắc chắn từng người rời phòng, nên chỗ được luân phiên theo lần tương tác cuối.</p>
+    </div>
+    <p class="hint">Gia nhập: <b>thả tim</b> hoặc bình luận <b>tuluyen / Tu luyện</b>. Tu luyện tại sân chính: <b>+2 tu vi mỗi 10 giây</b>.</p>
+  </section>
+  <section class="card">
+    <h2>4 · Boss Thiên Kiếp</h2>
+<div class="row"><label class="check"><input id="bossAutoEnabled" type="checkbox"> Tự động mở Boss Thiên Kiếp khi LIVE kết nối</label><label>Chu kỳ mở boss (phút)<input id="bossEveryMin" type="number" min="2" max="240" value="30"></label><button id="bossAutoSave">Lưu lịch và cấu hình boss</button></div><p class="hint" id="bossAutoStatus">Tự động đang tắt. Lịch chờ các sự kiện khác kết thúc.</p>
+<label class="check"><input id="bossVoice" type="checkbox"> Giọng AI Boss Thiên Kiếp (tối đa 7 giây)</label><p class="hint">Đọc khi boss sắp xuất hiện, bắt đầu giao chiến và bị hạ. Dùng giọng Nam Minh / Hoài My trực tuyến đã chọn.</p>
+<label class="check"><input id="combatSound" type="checkbox" checked> Âm thanh ra chiêu và trúng boss</label>
+<label>Camera sân Boss Thiên Kiếp<select id="bossCameraMode"><option value="wide">1 · Toàn cảnh tự động</option><option value="medium">2 · Trung cảnh động</option><option value="close">3 · Cận boss điện ảnh</option></select></label><p class="hint">Thiên Kiếp V4: camera tự zoom theo diễn biến, tự thu xa khi đông người và tự giới hạn để không phóng nền quá mức gây mờ ảnh.</p>
+<label>Âm lượng chiêu thức (0–100)<input id="combatVolume" type="number" min="0" max="100" step="1" value="45"></label>
+<p class="hint">Âm thanh riêng từng hệ, tự giới hạn khi đông người. Bấm Bật âm thanh trên overlay một lần để nghe.</p>
+    <input id="bossFloor" type="hidden" value="1"><p class="hint"><b>Boss tại sân chính · Tầng tự tăng 1 → 2 → 3 → …</b><br>Chỉ mở một lần; người chơi gõ #boss khi boss xuất hiện để đăng ký cả lượt. Mỗi boss sau có HP = HP boss trước × 1,22, làm tròn lên. Sau tầng 10 tiếp tục tầng 11, 12…; ngoại hình luân phiên 10 boss.</p>
+<label class="check"><input id="bossAutoAdvance" type="checkbox" checked disabled> Tự nối tầng liên tục tại sân chính · Tổng sự kiện 10 phút</label>
+<p class="hint">Chỉnh HP boss đầu một lần; HP các tầng tiếp tự tính +22%. Thưởng các tầng 1–10 đang lưu được giữ; từ tầng 11 dùng mức thưởng tầng 10.</p>
+<div class="row"><label>Máu boss đầu (HP)<input id="bossHp" type="number" min="1" max="1000000000" step="1" value="100000"></label><label>Thưởng tầng 1 / người gây sát thương<input id="bossReward" type="number" min="0" max="10000000" step="1" value="1000"></label></div>
+<div class="row"><button id="btnThunderPreview">⚡ Thử Thiên Phạt (không trừ HP, không thưởng)</button></div>
+<div class="row"><label>Thử kỹ năng hệ phái<select id="bossSkillPreviewKind"><option value="0">Kiếm Tu – Phi Kiếm</option><option value="1">Tiên Tu – Kim Liên</option><option value="2">Ma Tu – Huyết Nguyệt</option><option value="3">Yêu Tu – Hồ Hỏa</option></select></label><button id="btnSkillPreview">✨ Xem thử kỹ năng · không thưởng</button></div>
+<div class="row"><label>Thử sprite Boss Thiên Kiếp V5<select id="bossV5SpriteKind"><option value="0">⚡ Thiên Lôi Liên Hoàn</option><option value="1">✦ Cửu Thiên Kiếp Ấn</option><option value="2">⚡ Diệt Thế Lôi Trận</option></select></label><button id="btnBossV5SpritePreview">✨ Xem trước 12 khung · không thưởng</button></div>
+<div class="row"><label>Linh Khí Hộ Thể<select id="auraMode"><option value="low">Tiết kiệm</option><option value="balanced" selected>Cân bằng</option><option value="high">Siêu đẹp</option></select></label><label><input type="checkbox" id="auraEnabled" checked>Hiện Linh Khí</label><label>Kích thước %<input id="auraSize" type="number" min="50" max="110" value="100"></label><label>Độ sáng %<input id="auraOpacity" type="number" min="10" max="100" value="100"></label></div>
+<div class="row"><label><input type="checkbox" id="winterEnabled" checked> Tuyết rơi + sương xanh băng (sân chính)</label></div>
+<div class="row"><label>Chế độ đồ họa LIVE<select id="renderMode"><option value="auto">Tự động cân bằng FPS</option><option value="smooth">Ưu tiên mượt 50 người</option><option value="quality">Ưu tiên chi tiết</option></select></label></div>
+<div class="row"><label><input type="checkbox" id="avatarEnabled" checked> Avatar TikTok tròn trên bảng tên</label></div>
+<div class="row"><label><input type="checkbox" id="daoNameEnabled" checked> Hiện tên đạo lữ Hồng Tâm</label></div>
+<p id="renderStats" class="hint" role="status">Đồ họa: đang chờ overlay kết nối…</p><p class="hint">Nút thử này hoạt động kể cả khi Boss chưa mở. Mở overlay cùng lúc để quan sát; nếu ảnh tải chậm vẫn có tia sét dự phòng.</p>
+<p class="hint"><b>Thiên Phạt quà tặng:</b> 1 xu = 5.000 sát thương thực vào Boss; hiện tên người tặng và BXH sát thương quà. Thưởng Linh Thạch cho chính người tặng, không cộng trùng thưởng hạ tầng.</p><div class="row"><label>Linh Thạch nhận / 1 xu tặng Boss<input id="bossGiftStoneRate" type="number" min="0" max="1000" step="1" value="1"></label></div><h3>Linh Thạch theo tầng</h3><div class="row"><label>Linh Thạch tầng 1<input id="bossStoneBase" type="number" min="0" max="1000000" value="10"></label><label>Tăng thêm mỗi tầng<input id="bossStoneStep" type="number" min="0" max="1000000" value="10"></label></div><p class="hint">Mỗi người đăng ký #boss và có gây sát thương nhận: tầng 1 = mức đầu; tầng n = mức đầu + (n−1) × mức tăng. Tối đa 1.000.000 LT/lượt hạ boss. Không chia theo tỷ lệ sát thương; Top vẫn có thêm tu vi như cũ. Hết lượt hiện tổng kết 10 giây, không phát thưởng lại.</p>    <h3>Thưởng thêm theo top sát thương (tu vi)</h3><p class="hint">Mỗi top nhận thưởng tham gia + mức thưởng thêm bên dưới, kèm danh hiệu tương ứng. Chốt khi mở trận.</p><label>Thưởng thêm cho top 1 sát thương (tu vi)<input id="bossTopBonus" type="number" min="0" max="10000000" step="1" value="1000"></label><label>Thưởng thêm top 2 (tu vi)<input id="bossRankBonus2" type="number" min="0" max="10000000" step="1" value="0"></label><label>Thưởng thêm top 3 (tu vi)<input id="bossRankBonus3" type="number" min="0" max="10000000" step="1" value="0"></label><label>Thưởng thêm top 4 (tu vi)<input id="bossRankBonus4" type="number" min="0" max="10000000" step="1" value="0"></label><label>Thưởng thêm top 5 (tu vi)<input id="bossRankBonus5" type="number" min="0" max="10000000" step="1" value="0"></label>
+<h3>Thưởng thêm Top sát thương (Linh Thạch)</h3><div class="row" style="flex-wrap:wrap"><label>Top 1 (LT)<input id="bossEventTopStone1" type="number" min="0" max="1000000" step="1" required value="500"></label><label>Top 2 (LT)<input id="bossEventTopStone2" type="number" min="0" max="1000000" step="1" required value="400"></label><label>Top 3 (LT)<input id="bossEventTopStone3" type="number" min="0" max="1000000" step="1" required value="100"></label><label>Top 4 (LT)<input id="bossEventTopStone4" type="number" min="0" max="1000000" step="1" required value="100"></label><label>Top 5 (LT)<input id="bossEventTopStone5" type="number" min="0" max="1000000" step="1" required value="100"></label></div><button id="bossTopStoneSave" type="button">Lưu phần thưởng Linh Thạch Top</button><p class="hint">Top 1–5 tổng sát thương cả sự kiện, thưởng một lần cuối trận. Đặt 0 để tắt từng hạng. Cấu hình chốt lúc mở trận; không đổi thưởng trận đang chạy.</p>
+    <p class="hint">Boss dùng nền sân chính và tự ẩn các bảng khi giao chiến. Vẫn có thanh HP trên đầu, thời gian, nhân vật đánh/né, hiệu ứng kỹ năng và pháp bảo. Kết thúc sẽ tự hiện lại các bảng.</p>
+    <p id="bossStatus" class="hint" role="status">Chưa mở trận boss</p>
+    <div class="row"><label>Thời gian chờ mở boss (giây)<input id="bossDelay" type="number" min="1" max="86400" step="1" value="15"></label><button id="btnBossApply">Đặt lại thời gian đang đếm</button></div>
+    <div class="row"><button class="gold" id="btnBossStart">⚔ Bắt đầu đếm ngược mở boss</button><button class="red" id="btnBossStop">Dừng / Hủy trận boss</button></div>
+    <p class="hint">Trong lúc đếm ngược, sân chính vẫn hiện bình thường. Boss xuất hiện ngay tại sân chính; các bảng tự ẩn đến khi hết giờ hoặc bấm Dừng. Hạ boss tự nối tầng ngay tại chỗ, không cần bấm từng tầng. Hết giờ vẫn giữ thưởng các boss đã hạ.</p>
+  </section>
+
+<section class="card" id="abyssSettings"><h2>☠ Bí Cảnh Thâm Uyên · Sân phụ 9:16</h2>
+<p class="hint">Tự lấy tối đa 50 người đã nhập môn bằng thả tim hoặc gõ tuluyen / Tu luyện vào chiến trường; người còn lại chờ suất trống. Người chơi khóa mục tiêu, áp sát rồi dừng đánh, chỉ chuyển khi quái bị hạ; quái sinh ngẫu nhiên trải khắp bản đồ, giảm hiệu ứng khi đông. Quái sinh ngẫu nhiên tối đa 15 con cùng lúc. Boss xuất hiện sau 2 phút. Gõ boss hoặc #boss để chỉ đánh boss đến khi boss bị hạ, sau đó tự săn quái trở lại. Kết thúc sau 5 phút và trở về sân tu luyện; thưởng cộng vào nhân vật thực.</p>
+<p class="hint">Giới hạn cố định: <b>50 người</b> · Người đang tham gia giữ suất; rời sân sẽ nhường suất cho người chờ.</p>
+<div class="row"><button class="gold" id="abyssStart">⚔ Mở Thâm Uyên ngay</button><button id="abyssStop">Đóng bí cảnh</button></div>
+<p id="abyssStatus" class="hint">Chưa mở</p>
+<label class="check"><input id="abyssAuto" type="checkbox"> Tự động mở khi đang LIVE và sân trống</label>
+<label>Khoảng cách giữa các đợt tự động (phút)</label><input id="abyssInterval" type="number" min="5" max="1440" value="30">
+<label>Số quái tối đa cùng lúc (1–15)</label><input id="abyssMonsters" type="number" min="1" max="15" value="15">
+<label>Máu quái nhỏ</label><input id="abyssMonsterHp" type="number" min="10" value="180">
+<label>Máu Boss</label><input id="abyssBossHp" type="number" min="100" value="12000">
+<label>Tu vi thưởng / quái nhỏ</label><input id="abyssMobReward" type="number" min="0" value="25">
+<label>Tu vi thưởng / Boss</label><input id="abyssBossReward" type="number" min="0" value="200">
+<label>Linh Thạch thưởng / quái nhỏ</label><input id="abyssMobStoneReward" type="number" min="0" max="100000" step="1" value="2">
+<label>Linh Thạch thưởng / Boss</label><input id="abyssBossStoneReward" type="number" min="0" max="100000" step="1" value="50">
+<label>Trao thưởng Boss</label><select id="abyssMode"><option value="last">Người kết liễu</option><option value="all">Tất cả người đánh Boss</option></select>
+<label class="check"><input id="abyssDefeatVoice" type="checkbox" checked> Giọng AI đọc tên người kết liễu boss · tối đa 5 giây</label>
+<button class="primary" id="abyssSave">Lưu cài đặt Thâm Uyên</button>
+<p class="hint">Mỗi đợt cố định 05:00 · Boss mở sau 02:00 · nhân vật đánh tự động 1 lần/giây. Mặc định tắt lịch tự động để tránh mở ngoài ý muốn.</p></section>
+<section class="card" id="islandSettings"><h2>🏝 Đảo Săn Boss · Bản đồ 4K 10 đảo</h2>
+<p class="hint">Mọi đạo hữu đang ngồi sân chính (và bot) tỏa ra 10 đảo nổi quanh Chánh Điện, đi qua cầu, săn quái; đủ số quái thì boss của đảo xuất hiện. Overlay tự chuyển camera giữa các đảo; mở overlay trong trình duyệt có thể <b>kéo chuột để di chuyển</b>, <b>lăn chuột để phóng to</b>, <b>nhấp đúp để về Chánh Điện</b>. Tối đa 50 người, thưởng tu vi thật như Thâm Uyên; bot không nhận thưởng.</p>
+<div class="row"><button class="gold" id="islandStart">🏝 Mở Đảo Săn Boss ngay</button><button id="islandStop">Đóng sự kiện</button></div>
+<p id="islandStatus" class="hint">Chưa mở</p>
+<label class="check"><input id="islandAuto" type="checkbox"> Tự động mở khi đang LIVE và sân trống</label>
+<label>Khoảng cách giữa các đợt tự động (phút)</label><input id="islandInterval" type="number" min="5" max="1440" value="40">
+<label>Thời lượng mỗi đợt (giây)</label><input id="islandDuration" type="number" min="60" max="900" value="300">
+<label>Số quái mỗi đảo (1–8)</label><input id="islandMonsters" type="number" min="1" max="8" value="4">
+<label>Số quái phải hạ để gọi boss đảo</label><input id="islandBossEvery" type="number" min="1" max="50" value="8">
+<label>Giây chờ boss xuất hiện lại sau khi bị hạ</label><input id="islandBossRespawn" type="number" min="5" max="600" value="45">
+<label>Máu quái nhỏ</label><input id="islandMonsterHp" type="number" min="10" value="180">
+<label>Máu Boss (tự tăng theo sức mạnh nhóm và bậc đảo)</label><input id="islandBossHp" type="number" min="100" value="12000">
+<label>Tu vi thưởng / quái nhỏ</label><input id="islandMobReward" type="number" min="0" value="20">
+<label>Tu vi thưởng / Boss</label><input id="islandBossReward" type="number" min="0" value="150">
+<label>Linh Thạch thưởng / quái nhỏ</label><input id="islandMobStone" type="number" min="0" max="100000" value="1">
+<label>Linh Thạch thưởng / Boss</label><input id="islandBossStone" type="number" min="0" max="100000" value="30">
+<button class="primary" id="islandSave">Lưu cài đặt Đảo Săn Boss</button>
+<p class="hint">Boss ở đảo số càng cao càng nhiều máu và đánh đau hơn. Mặc định tắt lịch tự động để tránh mở ngoài ý muốn.</p></section>
+<section class="card" id="spiritTreeSettings"><label class="check"><input id="treeVoice" type="checkbox" checked> Giọng AI Linh Thụ · hướng dẫn và kết quả, tối đa 5 giây</label><h2>7 · 🌳 Linh Thụ Giáng Thế · THỦ CÔNG / TỰ ĐỘNG</h2>
+<p class="hint">Có thể nhấn <b>Bắt đầu</b> bất cứ lúc nào hoặc tích <b>Tự động chạy</b> để Linh Thụ xuất hiện theo chu kỳ khi TikTok LIVE đã kết nối. Lịch tự chờ khi Boss đang chạy. Nhấn Kết thúc để hủy lần đang diễn ra (không phát thưởng khi hủy).</p>
+<div class="row"><label>Thời gian nuôi cây (giây)<input id="treeDuration" type="number" min="30" max="600" value="180"></label><label>Linh lực cần đạt<input id="treeGoal" type="number" min="20" max="1000000" value="600"></label></div>
+<div class="row"><label><input id="treeAutoEnabled" type="checkbox"> ✅ Tự động chạy Linh Thụ theo lịch LIVE</label><label>Chu kỳ tự chạy (phút)<input id="treeEveryMin" type="number" min="2" max="180" value="15"></label></div>
+<label>Thưởng tu vi / người tham gia<input id="treeReward" type="number" min="0" max="1000000" value="500"></label>
+<p class="hint">1 bình luận <b>linh</b>, <b>nuôi</b> hoặc <b>#linhthu</b> +5 linh lực (tối đa 1 lần/5 giây); 1 tim +1 (tối đa 200/người/lượt); 1 xu quà +1 (tối đa 300/người/lượt). Thưởng một lần khi đạt mục tiêu; các quy đổi tim/quà cũ vẫn giữ nguyên.</p>
+<p id="treeStatus" class="hint" role="status">Sẵn sàng bắt đầu thủ công</p>
+<div class="row"><button id="btnTreeApply">💾 Lưu thiết lập Linh Thụ</button><button class="gold" id="btnTreeStart">🌳 Bắt đầu Linh Thụ</button><button class="red" id="btnTreeStop">Kết thúc / Hủy Linh Thụ</button></div>
+</section>
+<section class="card" id="treasureSettings"><label class="check"><input id="treasureVoice" type="checkbox" checked> Giọng AI Tầm Bảo · hướng dẫn và kết quả, tối đa 5 giây</label><h2>🎁 Bí Cảnh Tầm Bảo · 3 RƯƠNG BÍ ẨN</h2>
+<p class="hint">Chọn một rương duy nhất qua bình luận <b>1 / 2 / 3</b> hoặc <b>RUONG 1 / RUONG 2 / RUONG 3</b>. Người chơi phải nhập môn bằng <b>tuluyen</b>. Máy chủ giấu thưởng đến hết giờ; người chọn rương có thưởng nhận tu vi một lần, rương trống không có tu vi. Chế độ cố định vẫn dùng một rương trúng như trước. Không phát thưởng nếu hủy.</p>
+<div class="row"><label>Thời gian chọn rương (MM:SS)<input id="treasureDuration" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{2}:[0-9]{2}" placeholder="01:30" value="01:30"></label><label>Hiện kết quả (MM:SS)<input id="treasureReveal" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{2}:[0-9]{2}" placeholder="00:10" value="00:10"></label></div>
+<p class="hint">⏳ Đồng hồ hiển thị <b>MM:SS</b> (ví dụ 01:30), không có mili giây. Chọn rương từ 00:15 đến 10:00; xem kết quả từ 00:05 đến 00:30. Sau khi chỉnh, bấm <b>Lưu thiết lập</b>; thời gian mới áp dụng từ lượt tiếp theo.</p>
+<div class="row"><label>Kiểu chia thưởng<select id="treasureMode"><option value="random">🎲 Ngẫu nhiên theo tổng tu vi</option><option value="fixed">✍️ Cố định (1 rương trúng)</option></select></label><label>Tổng tu vi chia cho 3 rương<input id="treasureTotal" type="number" min="0" max="3000000" step="1" value="5000"></label></div>
+<div class="row"><label><input id="treasureEmpty" type="checkbox" checked> Cho phép có rương trống (0 tu vi)</label><button id="btnTreasurePreview" type="button">🎲 Xem thử phân bổ</button></div>
+<p id="treasurePreview" class="hint">Ví dụ: tổng 5.000 tu vi → rương 1: 0 · rương 2: 2.000 · rương 3: 3.000. Chỉ xáo thưởng thực tế khi mở sự kiện.</p>
+<div id="treasureFixed"><div class="row"><label>Thưởng rương 1 (tu vi)<input id="treasureReward1" type="number" min="0" max="1000000" value="500"></label><label>Thưởng rương 2 (tu vi)<input id="treasureReward2" type="number" min="0" max="1000000" value="1000"></label><label>Thưởng rương 3 (tu vi)<input id="treasureReward3" type="number" min="0" max="1000000" value="2000"></label></div></div>
+<div class="row"><label><input id="treasureAuto" type="checkbox"> Tự động mở khi LIVE kết nối</label><label>Chu kỳ (phút)<input id="treasureEvery" type="number" min="2" max="180" value="20"></label></div>
+<p class="hint">Khi Boss hoặc Linh Thụ đang diễn ra, lịch tự mở sẽ chờ. Không thể đổi rương sau khi đã chọn.</p>
+<p id="treasureStatus" class="hint" role="status">Bí Cảnh sẵn sàng.</p>
+<div class="row"><button id="btnTreasureSave">💾 Lưu thiết lập</button><button class="gold" id="btnTreasureStart">🎁 Khai mở bí cảnh</button><button class="red" id="btnTreasureStop">Hủy sự kiện</button></div></section>
+<section class="card"><h2>5 · Quy đổi tu vi · Quà và tim</h2><p class="hint">Tim và quà cộng tu vi ở mọi sân, kể cả Boss Thiên Kiếp, Ma Uyên, Thần Binh Các, Luận Võ và Sinh Tồn; dùng chung tỷ lệ bên dưới. Tim vẫn hồi máu, quà vẫn hồi sinh hoặc cộng điểm rèn theo từng sự kiện. Tu vi tăng vẫn làm tăng sát thương và cấp cánh theo quy tắc hiện tại. Phần sát thương tim/quà cũ không còn được tính.</p>
+<div class="row"><label>Tu vi / 1 điểm quà<input id="giftTuviRate" type="number" min="0" max="1000000" step="1" value="20"></label><label>Tu vi / 1 tim<input id="heartTuviRate" type="number" min="0" max="1000000" step="1" value="1"></label></div>
+<p class="hint">Tự áp dụng khi sửa. Tu vi quà = số điểm quà × tỷ lệ; tu vi tim = số tim × tỷ lệ. Đặt 0 để tắt quy đổi. Chỉ áp dụng tương tác mới, không tính lại quà/tim cũ.</p>
+<label>Thử quà tùy chỉnh (điểm)<input id="customGiftPoints" type="number" min="1" max="50000" value="1"></label>
+<div class="row"><button id="btnCustomGift">Thử quà</button><button id="btnTestHeart">Thử 10 tim</button></div><p class="hint">Dùng đạo danh tại mục 2. Tỷ lệ được lưu trên máy chủ và hiển thị tại sân chính.</p>
+</section>
+</div>
+
+<section class="card" style="margin-top:16px">
+  <h2>Nhật ký tông môn</h2>
+  <div id="log" aria-live="polite"></div>
+</section>
+<section class="card" id="equipmentSpinSettings"><h2>Vạn Bảo Luân · Trang bị + Linh Thạch thưởng ngẫu nhiên ×2 (70%), ×3 (25%), ×5 (5%)</h2><p class="hint"><b>Vòng 15–29 xu:</b> chỉ nhận 10 Linh Thạch ×2/×3/×5 (20/30/50 Linh Thạch), không có trang bị. <b>Vòng 30 xu trở lên:</b> thêm Linh Thạch 30–98 xu: +25 · 99–198 xu: +75 · 199–298 xu: +175 · từ 299 xu: +400. Vẫn nhận trang bị theo tỷ lệ cũ. Linh Thạch tự cộng vào số dư dùng cho #nhiemvu, #phangiai và #doido. Chỉ cộng một lần cho mỗi lượt quà hợp lệ, không cộng cho bot diễn luyện.</p><p class="hint"><b>Điểm danh miễn phí:</b> người xem TikTok thật gõ <b>#diemdanh</b> mỗi ngày 1 lần (làm mới 00:00 giờ Việt Nam) để quay 1 món trang bị theo tỷ lệ vòng 30 xu và nhận 25 Linh Thạch gốc ×2/×3/×5. Không cần tặng quà. Có lưu theo ID tài khoản qua những lần khởi động game; không áp dụng bot và tài khoản mô phỏng.</p><p class="hint"><b>Nhiệm vụ ngày theo cảnh giới:</b> chia 5 bậc, mỗi bậc 4 cảnh giới. Có mặt 10/13/16/19/22 phút; thả 50/75/100/125/150 tim; gây sát thương Ma Uyên 5/8/11/14/17 lần. Thưởng từng nhiệm vụ tăng +5 Linh Thạch mỗi bậc. Mục tiêu chốt trong ngày, gõ <b>#nhiemvu</b>.</p><p class="hint"><b>Nhiệm vụ tuần:</b> tích lũy 2–4 giờ trên sân; gây sát thương Ma Uyên 150–350 lần; hoàn thành 12 nhiệm vụ ngày. Thưởng 320–640 Linh Thạch/tuần nếu hoàn thành cả 3. Gõ <b>#nhiemvu tuan</b>. Làm mới 00:00 thứ Hai giờ Việt Nam, bậc nhiệm vụ chốt theo tuần.</p><p class="hint">Chiến đấu tính đòn gây sát thương thật lên quái hoặc boss Ma Uyên, không cần kết liễu. Hoàn thành tự nhận thưởng và hiện thông báo 3 giây; khi đông tự gộp thông báo, không thêm TTS.</p><p class="hint"><b>#phangiai</b> xem trước bản dư; <b>#phangiai xacnhan</b> xác nhận trong 30 giây. Luôn giữ 1 bản của từng món và đồ đang mặc. Mỗi bản dư: Trắng +1 · Lam +3 · Tím +8 · Vàng +20 · Đỏ +50 Linh Thạch.</p><p class="hint"><b>#doido lam / #doidoi hiem / #doido vang / #doido do</b>: đổi rương tương ứng 60 / 180 / 540 / 1620 Linh Thạch, nhận ngẫu nhiên 1 trong 7 món đúng phẩm cấp.</p><label class="check"><input id="spinEnabled" type="checkbox" checked> Bật vòng 15 xu Linh Thạch và vòng 30 xu trang bị</label><p class="hint">Mỗi lượt quà hoặc combo đã kết thúc trị giá 15–29 xu nhận 1 lượt Linh Thạch; từ 30 xu trở lên nhận đúng 1 món trang bị kèm Linh Thạch. Mỗi lượt chỉ nhận 1 món theo mốc cao nhất: 30–98 xu ngẫu nhiên; 99–198 xu 100% Tím; 199–298 xu 100% Vàng; từ 299 xu 100% Đỏ. Không cộng dồn các lượt quà nhỏ dưới 15 xu.</p><p class="hint">Quà 30–98 xu: Trắng 50% · Lam 30% · Tím 15% · Vàng 4% · Đỏ 1%. Các mốc bảo đảm 99/199/299 xu không dùng tỷ lệ ngẫu nhiên phẩm cấp. Trong cùng phẩm cấp, 7 loại có cơ hội bằng nhau.</p><p class="hint">Món mới tự trang bị khi ô trống hoặc phẩm cấp cao hơn. Đồ trùng, ngang cấp hoặc thấp hơn được lưu kho; không ghi đè đồ mạnh hơn. Nhận thưởng không phụ thuộc việc mở hoạt ảnh.</p><p class="hint">Thử tại Diễn luyện bằng quà 30 xu hoặc 199 xu. Dữ liệu của nhân vật thử nghiệm tách theo tên mô phỏng.</p></section>
+<section class="card" id="songTuSettings"><h2>♡ Tiên Duyên Cốc</h2><p class="hint">Mặc định tắt. Tối đa 25 đài sen · mọi đạo hữu gõ #songtu; độc tu nhận tu vi cơ bản. Tắt hoặc đóng sớm giữ thưởng đã nhận, không phát thưởng hoàn thành. Cặp Song Tu hoàn thành đủ 80% lượt: điểm chung, Linh Thạch và 1–3 rương theo cấp; giới hạn rương theo ngày.</p><label class="check"><input id="songTuEnabled" type="checkbox"> Bật sự kiện Tiên Duyên Cốc</label><label class="check"><input id="songTuAuto" type="checkbox"> Tự động mở theo lịch</label><label class="check"><input id="songTuCamera" type="checkbox"> Camera Chí Tôn (zoom nhẹ mỗi 30 giây)</label><div class="row"><label>Chu kỳ (phút)<input id="songTuInterval" type="number" min="5" max="240" value="30"></label><label>Thời gian (phút)<input id="songTuDuration" type="number" min="1" max="20" value="5"></label><label>Tu vi / 10 giây<input id="songTuReward" type="number" min="0" max="1000000" value="200"></label></div><div class="row"><label>Điểm hoàn thành<input id="songTuPoints" type="number" min="0" max="1000000" value="500"></label><label>LT hoàn thành<input id="songTuStones" type="number" min="0" max="1000000" value="200"></label><label>Đợt rương/ngày<input id="songTuChestLimit" type="number" min="0" max="20" value="3"></label><button id="songTuSave">Lưu cấu hình</button><button class="gold" id="songTuStart" disabled>Mở sự kiện ngay</button><button id="songTuStop" disabled>Đóng / hủy chờ</button></div><p id="songTuStatus" class="hint">Đang tải trạng thái…</p><hr><h3>Diễn luyện Song Tu (DEMO)</h3><p class="hint">Không giới hạn thời gian, không thưởng, không lưu đạo lữ. Ngắt TikTok trước khi thử.</p><div class="row"><label>Số cặp<select id="songTuDemoCount"><option>1</option><option>5</option><option>10</option><option selected>25</option></select></label><label>Cấp pháp trận<select id="songTuDemoLevel"><option value="0">Luân phiên 1–10</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label></div><div class="row"><button class="gold" id="songTuDemoStart">Bắt đầu DEMO</button><button id="songTuDemoStop" disabled>Kết thúc DEMO</button></div></section>
+<section class="card" id="forgeSettings" style="margin-top:16px"><h2>⚒ Thần Binh Các · Sân phụ (20 vị trí)</h2><p class="hint">Tự chuyển ngay trên overlay 9:16. Gõ #ren tham gia; bảng xếp hạng đổi theo số sao, sau đó theo điểm rèn. Tim/quà chỉ cộng khi sân đang mở và đã tham gia.</p><label class="check"><input id="forgeEnabled" type="checkbox"> Tự động mở Thần Binh Các theo lịch</label><div class="row"><label>Chu kỳ mở (phút)<input id="forgeInterval" type="number" min="5" max="240" value="30"></label><label>Thời gian sân phụ (giây)<input id="forgeDuration" type="number" min="30" max="1200" value="180"></label><label>Thông báo trước (giây)<input id="forgeNotice" type="number" min="5" max="120" value="30"></label></div><div class="row"><label>Số tim = 1 điểm rèn<input id="forgeHeart" type="number" min="1" max="100000" value="10"></label><label>Điểm / xu<input id="forgeGift" type="number" min="0" max="1000" value="10"></label></div><h3>Điểm cần để nâng lên cấp kế tiếp</h3><div class="row" style="flex-wrap:wrap" id="forgeReqs"></div><div class="row"><button class="primary" id="forgeSave">Lưu cấu hình</button><button class="gold" id="forgeStart">Mở sân phụ ngay</button><button id="forgeStop">Đóng · trở lại sân chính</button></div><p class="hint" id="forgeStatus">Đang tải trạng thái…</p><div id="forgeLeaders" class="hint"></div></section>
+<footer class="hint" style="margin-top:14px;text-align:center">Thiên Môn · Điều hành tu luyện · mã nguồn MIT, tác giả gốc Kent Juno</footer>
+
+<section class="card" id="pvpSettings">
+  <h2>⚔ Tiên Môn V13.22.1 · Tỉ Thí PvP 7 ngày / mùa</h2>
+  <p class="hint">Hai người chơi đã gia nhập sân gõ <b>#tithi @TênNgườiChơi</b> để gửi lời thách đấu. Đối phương gõ <b>#chapnhan</b> trong 30 giây; gõ <b>#tuchoi</b> hoặc <b>#huytithi</b> để hủy. Mỗi trận tối đa 70 giây, sau trận hiện kết quả 8 giây. <b>#pvp</b> xem điểm cá nhân, <b>#topvp</b> xem Top 10, <b>#muapvp</b> xem tuần, <b>#vinhdanh</b> xem Top mùa trước, <b>#luatpvp</b> xem hướng dẫn.</p>
+  <p class="hint">Hệ thống dùng chỉ số HP/Công/Thủ/Bạo từ trang bị đang mang; phần né và tuyệt kỹ được máy chủ tính. <b>Điểm ELO mùa</b> chỉ cộng khi hai người là tài khoản thật. Một cặp có tối đa 3 trận xếp hạng/ngày, cách nhau 5 phút; các trận còn lại là giao hữu. Mùa giải bắt đầu <b>00:00 Thứ Hai</b> và chốt hết <b>Chủ Nhật</b> (giờ Việt Nam); reset ELO về 1.000. Thưởng cuối mùa nếu đủ ít nhất 10 trận: <b>Top 1: 300, Top 2: 200, Top 3: 150, Top 4–10: 60 Linh Thạch</b>; mỗi tài khoản nhận đúng một lần. Danh hiệu tuần tồn tại trong mùa tiếp theo. Khi chuyển từ bản PvP theo tháng vào giữa tuần, tuần đầu là tuần làm quen không nhận thưởng; mùa đủ 7 ngày bắt đầu vào Thứ Hai kế tiếp. Trận thử không nhận thưởng.</p>
+  <div class="row"><button class="gold" id="btnPvpDemo">⚔ Thử 1v1 với 2 người mẫu (không điểm)</button><button id="btnPvpRanks">🏆 Hiện bảng TOP 10 PvP</button><button id="btnPvpHonor">🏅 Vinh danh mùa trước</button><button id="btnPvpCancel">Đóng trận PvP</button></div>
+  <p class="hint" id="pvpStatus">PvP: chưa có trận · Đang tải mùa giải...</p>
+  <p class="hint" id="pvpWeekInfo">Chu kỳ 7 ngày, Thứ Hai 00:00 → Chủ Nhật 23:59:59 (giờ Việt Nam).</p>
+  <div id="pvpWinnersControl" class="hint" role="status">Chưa có mùa tuần trước được chốt.</div>
+  <div id="pvpLeaderControl" class="hint" role="status">Chưa có trận PvP xếp hạng.</div>
+</section>
+<section class="card" id="luanVoSettings"><h2>⚔ Tiên Môn Luận Võ · Đấu loại 16 người</h2>
+<label class="check"><input id="luan-enabled" type="checkbox"> Tự động mở khi LIVE kết nối · Áp dụng ngay</label>
+<label class="check"><input id="luan-autoPlayers" type="checkbox" checked> Tự lấy thêm người chơi trên sân khi chốt danh sách · Không cần #pk</label><div class="row"><label class="check"><input id="luan-botEnabled" type="checkbox" checked> Tự bổ sung bot khi chốt đăng ký</label><label>Điền đủ danh sách<select id="luan-botFill"><option value="8">8 võ giả</option><option value="16">16 võ giả</option></select></label><label class="check"><input id="luan-botAllowEmpty" type="checkbox" checked> Chạy biểu diễn khi không có người thật</label></div><p class="hint">Mặc định ưu tiên người đã gõ #pk, sau đó chọn ngẫu nhiên người thật đang trên sân để đủ 8/16 suất khi chốt đăng ký. Không lấy trùng, không lấy bot/người mẫu. Chế độ tự lấy người thật không bổ sung bot; thiếu suất thì miễn đấu, dưới 2 người thì kết thúc không thưởng. Người được chọn tự động dùng chỉ số Toàn lực và nhận thưởng như người đăng ký. Tắt chế độ này để dùng lại tùy chọn bot. Thiết lập áp dụng từ kỳ tiếp theo.</p>
+<label class="check"><input id="luan-voice" type="checkbox" checked> AI thông báo và hướng dẫn · Tối đa 5 giây</label><div class="row" style="flex-wrap:wrap"><label>Chu kỳ tự mở (phút)<input id="luan-everyMin" type="number" min="2" max="240" value="30"></label><label>Báo trước (giây)<input id="luan-noticeSec" type="number" min="1" max="120" value="15"></label><label>Đăng ký (giây)<input id="luan-registerSec" type="number" min="10" max="120" value="30"></label><label>Mỗi trận (giây)<input id="luan-matchSec" type="number" min="10" max="60" value="30"></label><label>Nghỉ chuyển vòng (giây)<input id="luan-restSec" type="number" min="1" max="15" value="3"></label><label>Tu vi tham gia<input id="luan-joinReward" type="number" min="0" max="10000000" value="100"></label><label>Tu vi mỗi trận thắng<input id="luan-winReward" type="number" min="0" max="10000000" value="200"></label><label>Thưởng thêm Quán quân<input id="luan-firstReward" type="number" min="0" max="10000000" value="2000"></label><label>Thưởng thêm Á quân<input id="luan-secondReward" type="number" min="0" max="10000000" value="1000"></label><label>Thưởng thêm Đồng hạng ba<input id="luan-thirdReward" type="number" min="0" max="10000000" value="500"></label></div><p class="hint">Nhập môn bằng <b>tuluyen</b>, sau đó gõ <b>#pk</b> trong thời gian đăng ký. Tối thiểu 2, tối đa 16 người. Người dư được miễn đấu và không nhận thưởng thắng lượt đó. Các cặp cùng vòng đánh đồng thời; camera đổi cặp 5 giây, chung kết tập trung một trận.</p>
+<p class="hint"><b>TOÀN LỰC · CHỈ SỐ THẬT</b>: dùng đúng HP, công, thủ và bạo kích của nhân vật online, gồm tu vi/cảnh giới, trang bị, Linh Dực và Thần Binh. Bỏ nền 3.000 HP/150 công và giới hạn lợi thế 30%/giảm thương 20%. Phòng thủ dùng cùng công thức như sân boss: sát thương ×100/(100+thủ), tối thiểu 1. Thần Binh 2% bạo/sao, tối đa 18%; bạo ×1,5. Đòn thứ 5 tuyệt chiêu ×1,8. Hai bên đánh đồng thời mỗi giây. Hết giờ so tỷ lệ HP rồi tổng sát thương; hòa tuyệt đối đấu hiệp phụ 10 giây, sát thương ×1,5; vẫn hòa chọn ngẫu nhiên và ghi rõ.</p>
+<p class="hint">Tim/quà cổ vũ và cộng tu vi vào nhân vật theo tỷ lệ sân chính. Chỉ số lấy lại từ nhân vật online trước mỗi vòng; giữ cố định trong trận. Người rời sân dùng bản chỉ số gần nhất, không được hồi máu hoặc hồi sinh nhờ quà. Mỗi vòng hồi đầy HP. Thưởng tham gia chỉ khi thực sự giao chiến; phát tổng thưởng một lần khi hết giải. Hủy không phát thưởng. Danh hiệu Quán Quân chỉ trang trí, giữ đến lần mở tiếp theo. Lịch tự chờ tất cả sự kiện khác kết thúc.</p>
+<div class="row"><button id="luan-save">Lưu cấu hình</button><button class="gold" id="luan-start">Mở đăng ký (có báo trước)</button><button id="luan-begin">Chốt danh sách · Đấu ngay</button><button id="luan-bracket">Phóng bảng nhánh</button><button class="red" id="luan-stop">Hủy sự kiện</button></div><div class="row"><label>Thống kê cặp đã kết thúc<select id="luan-stats-match"></select></label><button id="luan-stats-show">Xem thống kê</button><button id="luan-stats-back">Trở lại trận</button></div><p class="hint">Mỗi vòng giới thiệu chỉ số thật 3 giây trước khi ra đòn, tổng kết 5 giây sau khi các cặp kết thúc. Có thể mở thống kê từng cặp đã đấu; đổi màn hình không dừng giải.</p><p class="hint" id="luan-status">Đang tải…</p><p class="hint" id="luan-players"></p><div class="row"><button id="luan-demo">Thử: cho tối đa 16 nhân vật mẫu đăng ký</button></div><p class="hint">Nút thử dùng người mẫu của Diễn luyện, chỉ hoạt động khi đang mở đăng ký; không tự thêm người chơi thật.</p></section>
+<section class="card" id="survivalSettings"><h2>✦ Loạn Đấu Vạn Dặm · 5 vùng · 50 người</h2><label class="check"><input type="checkbox" id="survival-enabled"> Tự động mở khi LIVE và sân trống</label><label class="check"><input type="checkbox" id="survival-voice" checked> AI hướng dẫn và vinh danh · 5 giây</label><label class="check"><input type="checkbox" id="survival-dropsEnabled" checked> Vật phẩm rơi trong sân (áp dụng từ trận kế tiếp)</label><div class="row" style="flex-wrap:wrap"><label>Chu kỳ (phút)<input id="survival-everyMin" type="number" min="2" max="240" value="45"></label><label>Báo trước (giây)<input id="survival-noticeSec" type="number" min="1" max="120" value="15"></label><label>Chờ lấy người (giây)<input id="survival-registerSec" type="number" min="1" max="120" value="20"></label><label>Giao chiến (giây)<input id="survival-durationSec" type="number" min="30" max="600" value="300"></label><label>Camera sân Sinh Tồn<select id="survival-cameraMode"><option value="auto" selected>Tự động điện ảnh</option><option value="wide">Toàn cảnh · 0,375×</option><option value="near">Cận · 1,05×</option><option value="close">Cận sâu · 1,5×</option></select></label><label>Số người tối đa<input id="survival-maxPlayers" type="number" min="50" max="50" value="50" readonly></label><label>Thưởng tham gia<input id="survival-joinReward" type="number" min="0" max="10000000" value="100"></label><label>Thưởng mỗi hạ gục<input id="survival-killReward" type="number" min="0" max="10000000" value="100"></label><label>Thưởng thêm top 1<input id="survival-firstReward" type="number" min="0" max="10000000" value="1500"></label><label>Thưởng thêm top 2<input id="survival-secondReward" type="number" min="0" max="10000000" value="800"></label><label>Thưởng thêm top 3<input id="survival-thirdReward" type="number" min="0" max="10000000" value="500"></label><label>Tu vi Top 4<input id="survival-fourthReward" type="number" min="0" max="10000000" value="300"></label><label>Tu vi Top 5<input id="survival-fifthReward" type="number" min="0" max="10000000" value="200"></label><label>Linh Thạch Top 1<input id="survival-stone1Reward" type="number" min="0" max="10000000" value="500"></label><label>Linh Thạch Top 2<input id="survival-stone2Reward" type="number" min="0" max="10000000" value="400"></label><label>Linh Thạch Top 3<input id="survival-stone3Reward" type="number" min="0" max="10000000" value="100"></label><label>Linh Thạch Top 4<input id="survival-stone4Reward" type="number" min="0" max="10000000" value="100"></label><label>Linh Thạch Top 5<input id="survival-stone5Reward" type="number" min="0" max="10000000" value="100"></label></div><p class="hint">Tự chọn tối đa 50 người thật đang trên sân, không cần #loandau; người gõ lệnh được ưu tiên giữ suất. Thiếu tự thêm bot để luôn đủ 50 người khi khai chiến; 0 người thật vẫn có trận biểu diễn. Bot có nhãn riêng, sức mạnh theo trung bình người thật; không nhận tu vi, danh hiệu hoặc lưu hồ sơ. Không nhận thêm người giữa trận. Vật phẩm mở đầu 6 món, thêm tối đa 3 món mỗi 8 giây, giới hạn 8 món trên sân; hồi 25% HP, khiên 20% HP trong 6s, tăng 25% tốc độ chạy trong 8s. AI cân nhắc nhu cầu khi nhặt, vật phẩm hết hạn sau 20s hoặc khi bo bỏ lại. Không rơi trang bị vĩnh viễn. Lấy trực tiếp chỉ số thật HP/công/thủ/bạo kích từ người trên sân tại lúc khai chiến, gồm tu vi, trang bị, Linh Dực, Thần Binh và danh hiệu đang áp dụng; giữ nguyên trong trận, không cân bằng chỉ số người thật. Mỗi người có 3 lượt hồi sinh: hết HP chờ 3 giây, linh hồn bay lên và đếm ngược, trở lại đầy máu ở chỗ ít đông trong vòng bo kèm vòng sáng; hết lượt mới bị loại. Bot áp dụng cùng số lượt. Mỗi 5 xu tích lũy trong trận +1 lượt hồi sinh; tim/quà vẫn cộng tu vi theo tỷ lệ sân chính; không nhận vòng quay trong sự kiện.</p><p class="hint">Tự giữ khoảng cách theo hệ phái, áp sát/đi vòng/lùi, tách đám đông và ưu tiên chạy vào bo. Giữ mục tiêu ổn định, chuyển khi đối thủ bị hạ hoặc ra xa. Các đòn cùng nhịp xử lý đồng thời. AI chọn mục tiêu theo khả năng kết liễu và hiệu quả từng phái; biểu tượng GIỮ nghĩa là đang chờ thời điểm tốt. Kỹ năng theo hồi chiêu riêng: Kiếm Tu xuyên tối đa 3 mục tiêu (10s), Tiên Tu hồi máu + khiên (12s), Ma Tu hút máu (10s), Yêu Tu đánh lan tối đa 4 mục tiêu (12s). Biểu tượng K/T/M/Y và thanh hồi chiêu dưới HP. Bạo kích ×1,5. Sân Ngọc Đài rộng hơn, vòng bo thu hẹp 1300 → 80; ngoài bo mất 3% HP tối đa mỗi giây, cuối trận tăng 8%. Người sống cuối đứng đầu. Hết giờ: so tỷ lệ HP, hạ gục, sát thương rồi ID để phân định; bị loại xếp theo thời điểm sống sót, cùng thời điểm xét hạ gục/sát thương. Cả nhóm cuối cùng cùng bị loại cũng phân hạng theo quy tắc này và ghi rõ.</p><p class="hint">Tu vi tham gia + số hạ gục × thưởng hạ gục + thưởng thêm top 1–5. Chốt một lần cuối trận, hủy không phát thưởng. Danh hiệu Sinh Tồn Chí Tôn chỉ trang trí đến kỳ tiếp theo. Lịch chờ và tạm dừng khi sự kiện khác chạy.</p><div class="row"><button id="survival-save">Lưu cấu hình</button><button class="gold" id="survival-start">Mở sự kiện</button><button id="survival-begin">Chốt người · Đấu ngay</button><button class="red" id="survival-stop">Hủy sự kiện</button><button id="survival-test">Thử 16 mẫu + bot đủ 50</button></div><p class="hint" id="survival-status">Đang tải…</p><p class="hint">Thử nghiệm chỉ dùng người mẫu, không trao thưởng/danh hiệu thật và không ghi người mẫu vào hồ sơ.</p><details><summary>Chiến tích toàn bộ người tham gia</summary><div style="overflow:auto;max-height:520px;margin-top:12px"><table id="survival-results" style="width:100%;white-space:nowrap"><thead><tr><th>Hạng</th><th>Đạo hữu</th><th>Sát thương</th><th>Hạ / Chết</th><th>Hồi sinh</th><th>Chuỗi</th><th>Bạo / Skill</th><th>Hồi / Chắn</th><th>Nhặt</th><th>Thời gian</th><th>Thưởng tu vi</th><th>Linh Thạch</th></tr></thead><tbody></tbody></table></div><p class="hint">Kết quả tự lật trang trên sân và được giữ ở đây đến sự kiện Sinh Tồn tiếp theo. Liên sát: các lần hạ cách nhau không quá 8 giây, bị hạ sẽ ngắt chuỗi. Chung cuộc kích hoạt khi còn tối đa 10 người kể cả người chờ hồi sinh. Không cộng thêm chỉ số hoặc thưởng liên sát.</p></details></section><section class="card" id="factionSettings"><h2>Tiên Ma Đại Chiến · 5 phút</h2><label class="check"><input id="factionAutoEnabled" type="checkbox"> Tự động mở Tiên Ma khi LIVE và sân trống</label><div class="row"><label>Chu kỳ sau khi về sân chính (phút)<input id="factionEveryMin" type="number" min="2" max="240" value="30"></label><button id="factionAutoSave">Lưu lịch tự động</button></div><p class="hint" id="factionAutoStatus">Tự động đang tắt</p><p class="hint">Lịch Tiên Ma tạm dừng khi sân khác chạy. Tắt tự động không hủy trận hiện tại. Lịch cần kết nối LIVE và ít nhất 2 người thật để mở.</p><p>Điểm danh 30s: gõ tiên hoặc ma để ưu tiên phe và suất tham gia, có thể đổi trước giờ chốt. Hết giờ tự lấy thêm người trên sân đủ tối đa 60 và chia ngẫu nhiên phần còn lại; cân quân mỗi phe tối đa 30. Chỉ số chốt khi khai chiến, đấu đủ 5 phút sau điểm danh. Dùng chỉ số thật của bản game hiện tại, chốt lúc bắt đầu. Hạ đối thủ +10 điểm; kết liễu boss +150 điểm cho phe. Boss từ phút 1, 2:30, 4; boss cũ chưa chết thì boss kế tiếp chờ.</p><p class="hint">AI di chuyển như Sinh Tồn: giữ khoảng cách, né khi yếu máu, tránh chen nhau, tự chọn đối thủ khác phe. Nút Thử 60 người tạo nhân vật mẫu riêng; boss thử xuất hiện sau 10s. Hồi sinh sau 8s ở điểm ngẫu nhiên trong sân, ưu tiên tránh địch/boss và chỗ chật, bảo hộ 3s. Người chơi tự tuần tra khắp sân và truy đuổi mục tiêu gần. Thưởng phe và Top hạ gục theo mức cấu hình bên dưới. Cần có mặt tham chiến ít nhất 60s và gây sát thương. Hủy không thưởng. Người vào sau chờ trận tiếp; tim/quà vẫn cộng tu vi, không tăng điểm phe.</p><h3>Phần thưởng Linh Thạch</h3><div class="row"><label>Phe thắng<input id="factionRewardWin" type="number" min="0" max="1000000" step="1" value="200"></label><label>Phe thua<input id="factionRewardLose" type="number" min="0" max="1000000" step="1" value="50"></label><label>Hòa<input id="factionRewardDraw" type="number" min="0" max="1000000" step="1" value="100"></label></div><div class="row"><label>Top 1 hạ gục<input id="factionRewardTop1" type="number" min="0" max="1000000" step="1" value="100"></label><label>Top 2 hạ gục<input id="factionRewardTop2" type="number" min="0" max="1000000" step="1" value="80"></label><label>Top 3 hạ gục<input id="factionRewardTop3" type="number" min="0" max="1000000" step="1" value="60"></label><label>Top 4 hạ gục<input id="factionRewardTop4" type="number" min="0" max="1000000" step="1" value="40"></label><label>Top 5 hạ gục<input id="factionRewardTop5" type="number" min="0" max="1000000" step="1" value="20"></label></div><button id="factionRewardSave">Lưu phần thưởng</button><p class="hint">Thưởng Top cộng thêm thưởng phe. Cần tham chiến ≥ 60s, gây sát thương và có ít nhất 1 hạ gục để nhận Top. Đồng hạng xét tổng sát thương rồi ID. Mức thưởng chốt khi khai chiến; thay đổi áp dụng từ trận sau. Cuối trận: 15s kết quả phe + 10s vinh danh Top nhận thưởng. Đặt 0 để tắt từng mức thưởng.</p><label>Camera Tiên Ma<select id="factionCamera"><option value="auto">Tự động · Bám giao chiến và boss</option><option value="wide">Toàn cảnh · 1×</option><option value="close">Cận chiến · Tối đa 1,3×</option></select></label><p class="hint">Camera chuyển mượt, tự lùi về toàn cảnh giữa các pha; xemtoi ưu tiên 5 giây. Nền và nhân vật dùng chung khung zoom có giới hạn, không kéo hở mép sân.</p><div class="row"><button class="gold" id="factionStart">Điểm danh 30s · Mở trận</button><button id="factionTest">Thử 60 người · Không thưởng</button><button class="red" id="factionStop">Hủy · Không phát thưởng</button></div><p class="hint" id="factionStatus">Sân đang nghỉ</p><h3>Thống kê toàn trận · Hạ gục và sát thương</h3><p class="hint">Tổng ST gồm sát thương thực lên người chơi và boss, cộng dồn cả trận kể cả sau hồi sinh.</p><div id="factionResults" style="max-height:560px;overflow:auto"></div></section><section class="card" id="encounterSettings">
+<div class="en-control-hero"><span class="en-kicker">✦ THIÊN CƠ · KỲ NGỘ ✦</span><h2>✧ Duyên Gặp Kỳ Ngộ</h2><p>Đạo hữu đủ duyên nhận Linh Tuyền, Linh Thạch hoặc Bí Kíp. Tự phát thưởng khi đủ điều kiện, không cần tim hay quà.</p></div>
+<div class="en-control-section"><h3>⚙ Trạng thái & chu kỳ</h3><div class="row"><label class="check"><input id="encounterEnabled" type="checkbox" checked> Bật kỳ ngộ tự động</label><label>Chu kỳ (phút)<input id="encounterEvery" type="number" min="3" max="30" value="5"></label></div><p class="en-note" id="encounterStatus" role="status">Đang tải…</p><button class="gold" id="encounterSave">Lưu cài đặt kỳ ngộ</button></div>
+<div class="en-control-section"><h3>✦ Ba cơ duyên có thể nhận</h3><table><thead><tr><th>Kỳ ngộ</th><th>Tỷ lệ loại</th><th>Thưởng cơ bản (Lam)</th></tr></thead><tbody><tr><td>♨ Linh Tuyền Hội Tụ</td><td>45%</td><td>300 tu vi</td></tr><tr><td>◆ Túi Linh Thạch</td><td>40%</td><td>30 Linh Thạch</td></tr><tr><td>▣ Bí Kíp Thất Truyền</td><td>15%</td><td>500 tu vi + 60 Linh Thạch</td></tr></tbody></table></div>
+<div class="en-control-section"><h3>✧ Phẩm cấp kỳ ngộ</h3><div class="en-grade-strip"><div class="en-grade-tile blue"><strong>Lam · Thường</strong><span>70% · ×1</span></div><div class="en-grade-tile purple"><strong>Tím · Hiếm</strong><span>25% · ×2</span></div><div class="en-grade-tile gold"><strong>Vàng · Truyền Thuyết</strong><span>5% · ×4</span></div></div><p class="en-note">Tỷ lệ loại và phẩm cấp là hai lần chọn độc lập trong một lượt kỳ ngộ.</p></div>
+<div class="en-control-section"><h3>◈ Xem thử hiệu ứng (không thưởng)</h3><div class="row"><label>Loại thử<select id="encounterPreviewKind"><option value="spring">Linh Tuyền</option><option value="stones">Túi Linh Thạch</option><option value="manual">Bí Kíp</option></select></label><label>Phẩm cấp thử<select id="encounterPreviewGrade"><option value="lam">Lam · Thường</option><option value="tim">Tím · Hiếm</option><option value="vang">Vàng · Truyền Thuyết</option></select></label></div><button id="encounterPreview">✦ Xem thử tại nhân vật · Không thưởng</button></div>
+<div class="en-control-section"><h3>ℹ Điều kiện & cơ duyên</h3><p class="en-note">Có mặt liên tục ít nhất 2 phút trên sân chính hoặc Ma Uyên hợp lệ. Ma Uyên phải còn sống và gây sát thương trong 30 giây gần nhất. Mỗi chu kỳ tối đa 1 người; mỗi người cách nhau ít nhất 15 phút và tối đa 3 lần/ngày (giờ Việt Nam). Không tính bot.</p><p class="en-note">Mỗi phút hợp lệ +1 cơ duyên (tối đa 100); trọng số chọn người = 1 + cơ duyên/5. Đạt 100 được ưu tiên ở lượt hợp lệ kế tiếp nhưng không tăng cơ hội phẩm Vàng. Điểm đã lưu giữ khi vào lại; nhận kỳ ngộ sẽ sử dụng hết điểm và phần phút lẻ.</p><p class="en-note">Thay chu kỳ hoặc bật lại tính lại lịch chờ, không xóa lượt nhận hay dữ liệu cũ.</p></div>
+</section>
+<section class="card" id="top5ArrivalControl"><h2>✦ Ngũ Đại Chí Tôn · Top 1–5 tu vi · Tiên nhạc giáng lâm</h2><p>Cảnh 9:16 vinh danh Top 5 theo tu vi hiện có; 18 giây, nhạc nền tự tạm dừng và trở lại khi kết thúc; tiên nhạc giáng lâm tổng hợp không cần MP3 mới, không phát thưởng. Tự xuất hiện khi người chơi mới lọt Top (giới hạn 3 phút/lượt); không chen vào Boss, Thâm Uyên, PvP và sự kiện đang chạy.</p><button type="button" onclick="send('top5Showcase')">▶ Phát cảnh Top 1–5</button></section>
+<section class="card" id="sessionTitleControl"><h2>Top 5 phiên LIVE</h2><p>Quà tặng: chỉ thống kê số xu, không cấp danh hiệu hoặc thưởng Công/HP theo Top. Thành tích miễn phí riêng: #vinhdanhphien (mỗi 5 phút).</p><pre id="sessionTitleRows" style="white-space:pre-wrap"></pre><div id="sessionTitleStats"></div><button onclick="saveSessionTitleStats()">Lưu Công / HP thành tích miễn phí</button><button onclick="send('sessionTitleStart')">Bắt đầu / khôi phục phiên</button><button onclick="if(confirm('Kết thúc phiên, đặt lại thống kê xu và thu hồi danh hiệu thành tích miễn phí?'))send('sessionTitleEnd')">Kết thúc phiên</button></section><script src="/assets/boss-catalog.js"></script>
+<script src="/assets/sect-ranks.js"></script>
+<script src="/assets/sect-wing-stats.js"></script>
+<script src="/assets/sect-equipment.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let ws = null;
+function renderSessionTitleControl(state){if(!state)return;const box=document.getElementById('sessionTitleStats');document.getElementById('sessionTitleRows').textContent='Phiên: '+(state.room||'Chưa mở')+'\nQuà tặng: '+state.gifts.map(p=>p.rank+'. '+p.name+' · '+p.score+' xu').join(' | ')+'\nThành tích: '+state.free.map(p=>p.rank+'. '+p.name+' · '+p.score).join(' | ');if(box.contains(document.activeElement))return;box.replaceChildren();state.stats.forEach((p,i)=>{const row=document.createElement('div');row.append('Top thành tích miễn phí '+(i+1)+' Công / HP ');for(const k of ['attack','hp']){const input=document.createElement('input');input.type='number';input.min=0;input.max=1000000;input.value=p[k];input.id='session-'+i+'-'+k;input.style.width='100px';row.append(input);}box.append(row);});}
+function saveSessionTitleStats(){const stats=Array.from({length:5},(_,i)=>({attack:Number(document.getElementById('session-'+i+'-attack').value),hp:Number(document.getElementById('session-'+i+'-hp').value)}));send('sessionTitleStats',{stats});}
+const send = (cmd, extra={}) => ws?.readyState===1 && ws.send(JSON.stringify({ t:'ctl', cmd, ...extra }));
+function logLine(s){ const el=$('log'); el.textContent += s + '\n'; el.scrollTop = el.scrollHeight; }
+const SURVIVAL_KEYS=['everyMin', 'noticeSec', 'registerSec', 'durationSec', 'maxPlayers', 'joinReward', 'killReward', 'firstReward', 'secondReward', 'thirdReward', 'fourthReward', 'fifthReward', 'stone1Reward', 'stone2Reward', 'stone3Reward', 'stone4Reward', 'stone5Reward'];let survivalControlSig='';
+let survivalResultSig='';
+function fillSurvivalControl(v){if(!v)return;fillSurvivalResults(v);const key=JSON.stringify(v.config);if(key!==survivalControlSig){survivalControlSig=key;for(const k of SURVIVAL_KEYS)$('survival-'+k).value=v.config[k];$('survival-enabled').checked=!!v.config.enabled;$('survival-voice').checked=!!v.config.voice;$('survival-dropsEnabled').checked=v.config.dropsEnabled!==false;$('survival-cameraMode').value=v.config.cameraMode||'auto';}const phases={idle:'Chờ mở',countdown:'Báo trước',register:'Chờ chốt người',battle:'Giao chiến',result:'Tổng kết'};$('survival-status').textContent=(phases[v.phase]||v.phase)+' · '+v.players.length+' người · Còn đấu '+(v.contenders??v.alive)+' · Chờ hồi '+(v.respawning||0)+(v.testing?' · THỬ NGHIỆM':'');$('survival-begin').disabled=v.phase!=='register';$('survival-start').disabled=v.phase!=='idle';$('survival-test').disabled=v.phase!=='idle';}
+function fillSurvivalResults(v){const sig=JSON.stringify([v.id,v.ranking]);if(sig===survivalResultSig)return;survivalResultSig=sig;const body=$('survival-results').querySelector('tbody');body.replaceChildren();for(const p of v.ranking||[]){const row=document.createElement('tr'),sec=Math.floor((p.survivedMs||0)/1000),cells=[p.rank,p.name,Number(p.damage||0).toLocaleString('vi-VN'),p.kills+' / '+p.deaths,p.revivesUsed+'/'+(3+(p.giftRevives||0)),p.maxChain||0,(p.criticals||0)+' / '+(p.ultimates||0),Number(p.healingDone||0).toLocaleString('vi-VN')+' / '+Number(p.shieldAbsorbed||0).toLocaleString('vi-VN'),p.pickupsCollected||0,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),p.bot?'Bot · Không thưởng':v.testing?'Thử nghiệm':Number(p.reward||0).toLocaleString('vi-VN'),Number(p.stones||0).toLocaleString('vi-VN')];for(const value of cells){const cell=document.createElement('td');cell.textContent=String(value);cell.style.padding='10px 12px';row.append(cell);}body.append(row);}}
+function saveSurvivalControl(){if(SURVIVAL_KEYS.some(k=>!$('survival-'+k).reportValidity()))return false;const config={enabled:$('survival-enabled').checked,voice:$('survival-voice').checked,dropsEnabled:$('survival-dropsEnabled').checked,cameraMode:$('survival-cameraMode').value};for(const k of SURVIVAL_KEYS)config[k]=+$('survival-'+k).value;send('survivalSettings',{config});return true;}
+$('survival-dropsEnabled').onchange=()=>send('survivalSettings',{config:{dropsEnabled:$('survival-dropsEnabled').checked}});$('survival-cameraMode').onchange=()=>send('survivalSettings',{config:{cameraMode:$('survival-cameraMode').value}});$('survival-save').onclick=saveSurvivalControl;$('survival-enabled').onchange=()=>send('survivalSettings',{config:{enabled:$('survival-enabled').checked}});$('survival-voice').onchange=()=>send('survivalSettings',{config:{voice:$('survival-voice').checked}});$('survival-start').onclick=()=>{if(saveSurvivalControl())send('survivalStart');};$('survival-test').onclick=()=>{if(saveSurvivalControl())send('survivalTest');};$('survival-begin').onclick=()=>send('survivalBegin');$('survival-stop').onclick=()=>send('survivalStop');
+
+const LUAN_KEYS=['everyMin','noticeSec','registerSec','matchSec','restSec','joinReward','winReward','firstReward','secondReward','thirdReward'];let luanConfigKey='';
+function fillLuanControl(s){if(!s)return;const reward=s.rewards||{win:200,lose:50,draw:100,top:[100,80,60,40,20]};for(const [key,value]of [['Win',reward.win],['Lose',reward.lose],['Draw',reward.draw],...reward.top.map((v,i)=>['Top'+(i+1),v])]){const input=document.getElementById('factionReward'+key);if(document.activeElement!==input&&!input.dataset.dirty)input.value=value;}const cfg=s.config||{},key=JSON.stringify(cfg);if(key!==luanConfigKey){luanConfigKey=key;for(const k of LUAN_KEYS)$('luan-'+k).value=cfg[k];$('luan-enabled').checked=!!cfg.enabled;$('luan-voice').checked=!!cfg.voice;$('luan-autoPlayers').checked=!!cfg.autoPlayers;$('luan-botEnabled').disabled=!!cfg.autoPlayers;$('luan-botAllowEmpty').disabled=!!cfg.autoPlayers;$('luan-botEnabled').checked=!cfg.autoPlayers&&!!cfg.botEnabled;$('luan-botFill').value=cfg.botFill||8;$('luan-botAllowEmpty').checked=!cfg.autoPlayers&&!!cfg.botAllowEmpty;}
+ const names={idle:'Chờ mở',countdown:'Báo trước',register:'Đăng ký',intro:'Giới thiệu đối thủ · 3 giây',roundResult:'Thống kê trận · 5 giây',battle:'Đang giao chiến',intermission:'Chuyển vòng',result:'Tổng kết'};$('luan-status').textContent=(names[s.phase]||s.phase)+' · '+s.players.filter(p=>!p.bot).length+' người + '+s.players.filter(p=>p.bot).length+' bot / 16 suất'+(s.round?' · Vòng '+s.round:'')+(s.phase!=='idle'?' · Còn '+Math.max(0,Math.ceil((s.deadline-Date.now())/1000))+' giây':'')+(s.config.enabled?' · Tự động đang bật':' · Tự động tắt');$('luan-players').textContent=s.players.map(p=>p.name+(p.autoJoined?' (tự động)':'')).join(' · ')||'Chưa có người đăng ký';$('luan-begin').disabled=s.phase!=='register';$('luan-demo').disabled=s.phase!=='register';$('luan-start').disabled=s.phase!=='idle';$('luan-bracket').disabled=!s.rounds.length||s.phase==='idle';$('luan-bracket').textContent=s.bracketView?'Trở lại theo dõi trận':'Phóng bảng nhánh';const select=$('luan-stats-match'),prior=select.value,finished=s.rounds.flatMap(r=>r.matches.filter(m=>m.b&&m.winner).map(m=>({m,round:r.number}))),sig=finished.map(x=>x.m.id).join('|');if(select.dataset.sig!==sig){select.dataset.sig=sig;select.replaceChildren(...finished.map(({m,round})=>{const option=document.createElement('option');option.value=m.id;option.textContent='Vòng '+round+': '+s.players.find(p=>p.id===m.a)?.name+' / '+s.players.find(p=>p.id===m.b)?.name;return option;}));if(finished.some(x=>x.m.id===prior))select.value=prior;}$('luan-stats-show').disabled=!finished.length||s.phase==='idle';$('luan-stats-back').disabled=!s.statsMatchId;}
+function saveLuanControl(){if(LUAN_KEYS.some(k=>!$('luan-'+k).reportValidity()))return false;const config={enabled:$('luan-enabled').checked,voice:$('luan-voice').checked,autoPlayers:$('luan-autoPlayers').checked,botEnabled:$('luan-botEnabled').checked,botFill:+$('luan-botFill').value,botAllowEmpty:$('luan-botAllowEmpty').checked};for(const k of LUAN_KEYS)config[k]=+$('luan-'+k).value;send('luanVoSettings',{config});return true;}
+for(const k of ['autoPlayers','botEnabled','botFill','botAllowEmpty'])$('luan-'+k).onchange=saveLuanControl;
+$('luan-save').onclick=saveLuanControl;$('luan-enabled').onchange=()=>send('luanVoSettings',{config:{enabled:$('luan-enabled').checked}});$('luan-voice').onchange=()=>send('luanVoSettings',{config:{voice:$('luan-voice').checked}});$('luan-start').onclick=()=>{if(saveLuanControl())send('luanVoStart');};$('luan-begin').onclick=()=>send('luanVoBegin');$('luan-stats-show').onclick=()=>send('luanVoMatchStats',{id:$('luan-stats-match').value});$('luan-stats-back').onclick=()=>send('luanVoMatchStats',{id:''});$('luan-bracket').onclick=()=>send('luanVoBracket');$('luan-stop').onclick=()=>send('luanVoStop');$('luan-demo').onclick=()=>{send('fill',{n:16});send('luanVoTestJoin');};
+
+const forgeReqs=document.getElementById('forgeReqs');forgeReqs.innerHTML=Array.from({length:8},(_,i)=>`<label>${i+1}★ → ${i+2}★<input id="forgeReq${i}" type="number" min="1" max="10000000" style="width:110px"></label>`).join('');
+let songTuConfigKey='';
+function fillSongTu(v){if(!v?.config)return;const c=v.config,key=JSON.stringify(c);if(key!==songTuConfigKey){songTuConfigKey=key;$('songTuEnabled').checked=c.enabled;$('songTuAuto').checked=c.auto;$('songTuCamera').checked=c.camera===true;$('songTuInterval').value=c.intervalMin;$('songTuDuration').value=c.durationMin;$('songTuReward').value=c.reward;$('songTuPoints').value=c.finishPoints;$('songTuStones').value=c.finishStones;$('songTuChestLimit').value=c.chestLimit;}$('songTuAuto').disabled=!c.enabled;$('songTuStart').disabled=!c.enabled||v.phase!=='idle'||v.pending;$('songTuStop').disabled=v.phase==='idle'&&!v.pending;$('songTuDemoStart').disabled=v.phase!=='idle'||v.pending;$('songTuDemoStop').disabled=v.phase!=='demo';$('songTuStatus').textContent=v.phase==='demo'?'DEMO không giới hạn · không phát thưởng':!c.enabled?'Đã tắt':v.phase!=='idle'?'Đang mở / tổng kết':v.pending?'Chờ sự kiện khác kết thúc':c.auto?'Đang chờ lịch tự động':'Chế độ mở thủ công';}
+$('songTuEnabled').onchange=()=>send('songTuSettings',{config:{enabled:$('songTuEnabled').checked}});
+$('songTuCamera').onchange=()=>send('songTuSettings',{config:{camera:$('songTuCamera').checked}});
+$('songTuAuto').onchange=()=>send('songTuSettings',{config:{auto:$('songTuAuto').checked}});
+$('songTuSave').onclick=()=>send('songTuSettings',{config:{intervalMin:+$('songTuInterval').value,durationMin:+$('songTuDuration').value,reward:+$('songTuReward').value,finishPoints:+$('songTuPoints').value,finishStones:+$('songTuStones').value,chestLimit:+$('songTuChestLimit').value}});
+$('songTuDemoStart').onclick=()=>send('songTuDemoStart',{count:+$('songTuDemoCount').value,level:+$('songTuDemoLevel').value});$('songTuDemoStop').onclick=()=>send('songTuDemoStop');
+$('songTuStart').onclick=()=>send('songTuStart');$('songTuStop').onclick=()=>send('songTuStop');
+let forgeView=null,forgeConfigKey='';
+function fillForge(f){if(!f)return;forgeView=f;const c=f.config;const key=JSON.stringify(c);if(key!==forgeConfigKey){forgeConfigKey=key;$('forgeEnabled').checked=!!c.enabled;$('forgeInterval').value=c.intervalMin;$('forgeDuration').value=c.durationSec;$('forgeNotice').value=c.noticeSec;$('forgeHeart').value=c.heartPerPoint;$('forgeGift').value=c.giftRate;c.requirements.forEach((n,i)=>$('forgeReq'+i).value=n);}renderForgeControl();}
+function renderForgeControl(){if(!forgeView)return;const f=forgeView;const sec=Math.max(0,Math.ceil(((f.phase==='active'?f.endsAt:f.nextAt)-Date.now())/1000));$('forgeStatus').textContent=(f.phase==='active'?'SÂN PHỤ ĐANG MỞ · còn ':'Sân chính · lần mở kế tiếp sau ')+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')+' · '+(f.participants?.length||0)+'/20 người';$('forgeLeaders').textContent=(f.participants||[]).slice(0,10).map(v=>`#${v.position} ${v.name}: ${v.level}★ · ${v.points}/${v.need||'MAX'}`).join(' | ');}
+setInterval(renderForgeControl,500);
+$('forgeSave').onclick=()=>send('forgeSettings',{config:{enabled:$('forgeEnabled').checked,intervalMin:+$('forgeInterval').value,durationSec:+$('forgeDuration').value,noticeSec:+$('forgeNotice').value,heartPerPoint:+$('forgeHeart').value,giftRate:+$('forgeGift').value,requirements:Array.from({length:8},(_,i)=>+$('forgeReq'+i).value)}});
+$('forgeStart').onclick=()=>send('forgeStart');$('forgeStop').onclick=()=>send('forgeStop');
+function fillEncounterControl(state){if(!state)return;const cfg=state.config||{};$('encounterEnabled').checked=cfg.enabled!==false;if(document.activeElement!==$('encounterEvery'))$('encounterEvery').value=cfg.everyMin||5;$('encounterStatus').textContent=cfg.enabled===false?'Kỳ ngộ đang tắt.':'Đã bật · Mỗi '+(cfg.everyMin||5)+' phút chọn tối đa 1 người đủ điều kiện · Hiệu ứng tại nhân vật + thông báo 5 giây, không thêm giọng đọc.';}
+$('encounterSave').onclick=()=>{if($('encounterEvery').reportValidity())send('encounterSettings',{config:{enabled:$('encounterEnabled').checked,everyMin:+$('encounterEvery').value}});};
+$('encounterPreview').onclick=()=>send('encounterPreview',{kind:$('encounterPreviewKind').value,grade:$('encounterPreviewGrade').value});
+const SETTING_IDS = ['auraMode','auraEnabled','auraSize','auraOpacity','spinEnabled','welcomeVoice','bossVoice','treeVoice','treasureVoice','breakthroughVoice','breakthroughSound','breakthroughVolume','combatSound','combatVolume','bossCameraMode','renderMode','avatarEnabled','daoNameEnabled','winterEnabled','giftTuviRate','heartTuviRate','voice','pitch','rate','voiceVolume','music','musicMode','musicVolume','musicFade','musicDuck','mo','autoChant','moBpm','chantEveryMin','title','subtitle','seatMode'];
+
+let treasureView={phase:'idle'},previousTreasureConfig='';
+function treasureClockFormat(seconds){const n=Math.max(0,Math.round(Number(seconds)||0));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+function treasureClockParse(value,min,max){const m=/^(\d{1,2}):(\d{2})$/.exec(String(value).trim());if(!m||Number(m[2])>=60)return null;const n=Number(m[1])*60+Number(m[2]);return n>=min&&n<=max?n:null;}
+for(const id of ['treasureDuration','treasureReveal'])document.getElementById(id).addEventListener('blur',e=>{const lim=id==='treasureDuration'?[15,600]:[5,30];const n=treasureClockParse(e.target.value,...lim);if(n!==null)e.target.value=treasureClockFormat(n);});
+function fillTreasure(v){if(!v)return;treasureView=v;const c=v.config||{},sig=JSON.stringify(c);
+ if(sig!==previousTreasureConfig){previousTreasureConfig=sig;$('treasureDuration').value=treasureClockFormat(c.durationSec??90);$('treasureReveal').value=treasureClockFormat(c.revealSec??10);$('treasureEvery').value=c.everyMin??20;$('treasureAuto').checked=!!c.enabled;$('treasureMode').value=c.rewardMode||'fixed';$('treasureTotal').value=c.totalReward??5000;$('treasureEmpty').checked=c.allowEmpty!==false;updateTreasureMode();for(let i=1;i<=3;i++)$('treasureReward'+i).value=c.rewards?.[i-1]??[500,1000,2000][i-1];}
+ $('btnTreasureStart').disabled=v.phase!=='idle';$('btnTreasurePreview').disabled=v.phase!=='idle';$('btnTreasureStop').disabled=v.phase==='idle';
+ $('treasureStatus').textContent=v.phase==='choose'?`🎁 Đang chọn rương · ${v.participants} đạo hữu · rương: ${v.counts.join(' / ')} · còn ${Math.max(0,Math.ceil((v.deadline-Date.now())/1000))} giây`:v.phase==='result'?`✨ Thưởng: ${(v.chestRewards||[]).map(n=>Number(n).toLocaleString('vi-VN')).join(' / ')} tu vi · ${v.awards.length} đạo hữu nhận thưởng`:c.enabled?`Tự động bật · ${v.nextAt?'còn '+Math.max(0,Math.ceil((v.nextAt-Date.now())/1000))+' giây':'chờ kết nối LIVE'}`:'Sẵn sàng khởi động thủ công';}
+function updateTreasureMode(){const isRandom=$('treasureMode').value==='random';$('treasureFixed').style.display=isRandom?'none':'';$('treasureTotal').disabled=!isRandom;$('treasureEmpty').disabled=!isRandom;}
+$('treasureMode').addEventListener('change',updateTreasureMode);
+$('btnTreasurePreview').onclick=()=>{const total=Math.max(0,Math.min(3000000,Math.round(+$('treasureTotal').value||0)));const a=[0,0,0];const slots=[0,1,2].sort(()=>Math.random()-.5);const count=$('treasureEmpty').checked?(total>1&&Math.random()>=.5?2:1):Math.min(3,total);let remaining=total;for(let i=0;i<count;i++){const n=i===count-1?remaining:1+Math.floor(Math.random()*(remaining-(count-i-1)));a[slots[i]]=n;remaining-=n;}$('treasurePreview').textContent='Ví dụ ngẫu nhiên: '+a.map((x,i)=>`Rương ${i+1}: ${x.toLocaleString('vi-VN')} tu vi`).join(' · ')+' (tổng '+total.toLocaleString('vi-VN')+'). Kết quả thực sẽ xáo khi mở bí cảnh.';};
+setInterval(()=>fillTreasure(treasureView),500);
+$('btnTreasureSave').onclick=()=>{const duration=treasureClockParse($('treasureDuration').value,15,600),reveal=treasureClockParse($('treasureReveal').value,5,30);if(duration===null||reveal===null){$('treasureStatus').textContent='⚠ Thời gian sai định dạng: chọn rương 00:15–10:00, hiện kết quả 00:05–00:30 (MM:SS).';return;}send('treasureSettings',{config:{enabled:$('treasureAuto').checked,everyMin:+$('treasureEvery').value,durationSec:duration,revealSec:reveal,rewards:[1,2,3].map(i=>+$('treasureReward'+i).value),rewardMode:$('treasureMode').value,totalReward:+$('treasureTotal').value,allowEmpty:$('treasureEmpty').checked}});};
+$('btnTreasureStart').onclick=()=>send('treasureStart');$('btnTreasureStop').onclick=()=>send('treasureStop');
+
+let priorTreeConfig='';
+let treeView={phase:'idle'};
+function fillTree(o){if(!o)return;treeView=o;const c=o.config||{};const sig=JSON.stringify(c);if(sig!==priorTreeConfig){priorTreeConfig=sig;$('treeDuration').value=c.durationSec??180;$('treeGoal').value=c.goal??600;$('treeReward').value=c.reward??500;$('treeEveryMin').value=c.everyMin??15;$('treeAutoEnabled').checked=!!c.enabled;}
+$('btnTreeStart').disabled=o.phase!=='idle';$('btnTreeStop').disabled=o.phase==='idle';
+$('treeStatus').textContent=o.phase==='growth'?`🌳 Đang nuôi Linh Thụ: ${o.progress}/${o.goal} linh lực · cấp ${o.level}/5 · ${o.participants} đạo hữu · còn ${Math.max(0,Math.ceil((o.deadline-Date.now())/1000))} giây`:o.phase==='result'?(o.success?'🌟 Linh Thụ viên mãn · đã chốt thưởng; chờ hiển thị kết quả':'Linh Thụ kết thúc · chưa đạt mục tiêu'):c.enabled?(o.nextAt?`⏳ Tự động đã bật · lượt tiếp theo khoảng ${Math.max(0,Math.ceil((o.nextAt-Date.now())/1000))} giây (chỉ khi LIVE kết nối, Boss nghỉ)`:'✅ Đã bật tự động · chờ kết nối TikTok LIVE'):'Sẵn sàng · chế độ thủ công (tự động đang tắt)';}
+setInterval(()=>{if(treeView.phase==='growth'||(treeView.phase==='idle'&&treeView.config?.enabled))fillTree(treeView);},500);
+function fillSettings(s){ for (const k of SETTING_IDS){ const el=$(k); if (!el || s[k]===undefined) continue; if (el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k]; } }
+function readSettings(){ const o={}; for (const k of SETTING_IDS){ const el=$(k); o[k] = el.type==='checkbox' ? el.checked : el.type==='number' ? +el.value : el.value; } return o; }
+const people = new Map();
+function renderPeople(){
+  const tb=$('peopleBody'); tb.innerHTML='';
+  const list=[...people.values()].sort((a,b)=>(b.tuvi||0)-(a.tuvi||0)||(a.joinedAt||0)-(b.joinedAt||0)||a.name.localeCompare(b.name));
+  if (!list.length){ tb.innerHTML='<tr><td class="hint">Chưa có đạo hữu nhập môn</td><td></td></tr>'; }
+  list.forEach((p,i)=>{ const tr=document.createElement('tr'); const a=document.createElement('td'); a.textContent=`${String(i+1).padStart(2,'0')}  ${p.name}`; const b=document.createElement('td'); const info=document.createElement('small');info.style.color=sectRealmColor(p.tuvi||0);info.textContent=sectRealmLabel(p.tuvi||0)+' · '+({kiemtu:'Kiếm Tu',tientu:'Tiên Tu',matu:'Ma Tu',yeutu:'Yêu Tu'}[p.skin]||'Kiếm Tu');a.append(info);
+const fortune=document.createElement('small');fortune.style.color='#80e9ff';fortune.textContent='✦ Cơ duyên: '+(p.encounter?.fortune||0)+'/100 · Kỳ ngộ hôm nay: '+(p.encounter?.count||0)+'/3';a.append(fortune);
+const stats=document.createElement('details');stats.style.cssText='margin-top:8px;color:#eadbb8';
+const summary=document.createElement('summary');summary.style.cssText='cursor:pointer;color:#ffd76a;font-weight:bold';
+const fmt=n=>Number(n).toLocaleString('vi-VN');
+const tv=Math.max(0,Number(p.tuvi)||0),base=40,cult=Math.round(40+Math.sqrt(tv))-base,wing=SECT_WINGS.bonus(tv),interaction=0;
+summary.textContent='⚔ Tổng sát thương: '+fmt(SECT_EQUIPMENT.combat(p).damage)+' / đòn · Xem chi tiết';stats.append(summary);
+const table=document.createElement('table');table.style.cssText='width:100%;font-size:13px;margin-top:8px';
+for(const [label,value] of [['Cơ bản',fmt(base)],['Tu vi / cảnh giới','+'+fmt(cult)],[SECT_WINGS.level(tv)?'Cánh '+SECT_WINGS.level(tv)+' sao':'Chưa có cánh','+'+fmt(wing)],['Thưởng tầng Công / HP','+'+fmt(SECT_TIER_BONUS.bonus(tv).attack)+' / +'+fmt(SECT_TIER_BONUS.bonus(tv).hp)],['Tim và quà tích lũy','+'+fmt(interaction)],['Công trang bị','+'+fmt(SECT_EQUIPMENT.totals(p.equipment).attack)],['HP từ trang bị','+'+fmt(SECT_EQUIPMENT.totals(p.equipment).hp)],['Thủ trang bị',fmt(SECT_EQUIPMENT.totals(p.equipment).defense)],['Chức vị','+0'],['Danh hiệu boss','+0']]){const row=document.createElement('tr');for(const text of [label,value]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}table.append(row);}stats.append(table);
+const note=document.createElement('small');note.textContent='Tim/quà chỉ cộng tu vi, không cộng ST trực tiếp. Danh hiệu boss chưa cộng ST trực tiếp; Thâm Uyên Chi Chủ cộng +100 ST. Sát thương thực nhận tối đa bằng HP còn lại của mục tiêu.';stats.append(note);a.append(stats);
+b.textContent=(p.tuvi||0).toLocaleString('vi-VN')+' TV';if(i<5&&(p.tuvi||0)>0){const role=document.createElement('small');role.textContent=SECT_ROLES[i];role.style.color=SECT_ROLE_COLORS[i];b.append(role);} const kb=document.createElement('button');kb.type='button';kb.className='red kick';kb.textContent='Mời ra';kb.title='Mời '+p.name+' ra khỏi sân';kb.onclick=()=>{if(confirm('Mời đạo hữu '+p.name+' ra khỏi sân?'))send('kick',{id:p.id});};b.append(kb);tr.append(a,b); tb.append(tr); });
+  $('cnt').textContent = `${people.size} đạo hữu`;
+}
+function renderKicked(list){
+  const box=$('kickedBox'),wrap=$('kickedList');wrap.replaceChildren();box.hidden=!list?.length;
+  for(const k of list||[]){const row=document.createElement('div');row.className='k';const n=document.createElement('span');n.textContent=k.name;const b=document.createElement('button');b.type='button';b.textContent='Cho vào lại';b.onclick=()=>send('unkick',{id:k.id});row.append(n,b);wrap.append(row);}
+}
+function renderPvpControl(v){
+ if(!v)return;
+ const sec=v.season||'—';const t=v.phase==='invite'?'Đang chờ xác nhận':v.phase==='countdown'?'Chuẩn bị':v.phase==='battle'?'Đang giao chiến':v.phase==='result'?'Tổng kết':'Sân trống';
+ $('pvpStatus').textContent=`Mùa tuần ${sec} · ${t}`+(v.fighters?.length===2?' · '+v.fighters.map(f=>f.name).join(' VS '):v.invite?' · '+v.invite.from.name+' mời '+v.invite.to.name:'');
+ const next=v.seasonEndsAt?new Date(v.seasonEndsAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+ $('pvpWeekInfo').textContent=`Tuần ${sec}${v.preseason?' · TUẦN LÀM QUEN (không trao thưởng)':''} · Chốt trước ${next} (giờ VN) · Cần ≥10 trận xếp hạng để nhận thưởng · Còn ${v.pendingRewardCount||0} phần thưởng chờ phát.`;
+ $('pvpWinnersControl').textContent=v.previousSeason?.winners?.length?`🏆 Vinh danh mùa ${v.previousSeason.season}: `+v.previousSeason.winners.slice(0,3).map(w=>`Top ${w.rank} ${w.name} · ${w.stones} Linh Thạch`).join(' | '):'Chưa có Top 10 đủ điều kiện của mùa trước.';
+ $('pvpLeaderControl').textContent=(v.leaderboard?.length?v.leaderboard.slice(0,10).map((p,i)=>`${i+1}. ${p.name} · ${p.rating} điểm · ${p.wins} thắng / ${p.losses} thua`).join('\n'):'Chưa có trận xếp hạng trong mùa này.');
+ $('pvpLeaderControl').style.whiteSpace='pre-line';
+}
+function renderSaved(sv){
+  if(!sv)return;const t=sv.at?new Date(sv.at).toLocaleTimeString('vi-VN'):'chưa lưu trong buổi này';
+  $('saveInfo').textContent=(sv.ok===false?'⚠ Lưu dữ liệu lỗi · ':'')+`Dữ liệu cảnh giới: đã lưu ${Number(sv.count||0).toLocaleString('vi-VN')} đạo hữu (tự lưu mỗi 10 giây) · lần cuối ${t}. Lần LIVE sau đạo hữu vào lại sẽ giữ nguyên cảnh giới, hệ và danh hiệu.`;
+}
+let ttDisplay=null;
+function setTT(st){
+  ttDisplay=st;
+  const el=$('tt'); el.className='chip ' + (st.status==='connected'?'ok':st.status==='error'?'bad':'');
+  el.textContent = st.status==='connected' ? `TikTok: @${st.uniqueId} ✓` : st.status==='connecting' ? `TikTok: đang kết nối @${st.uniqueId}…` : st.status==='error' ? 'TikTok: lỗi kết nối' : st.status==='reconnecting' ? `TikTok: thử lại sau ${Math.max(0,Math.ceil((st.retryAt-Date.now())/1000))}s · mất ${st.drops||0} lần` : 'TikTok: chưa kết nối';
+  el.title=st.error||'';
+}
+setInterval(()=>{if(ttDisplay?.status==='reconnecting')setTT(ttDisplay);},1000);
+function connect(){
+  ws = new WebSocket(`ws://${location.host}/ws?role=control`);
+  ws.onopen = () => { $('srv').textContent='Máy chủ: đang chạy'; $('srv').className='chip ok'; };
+  ws.onclose = () => { $('srv').textContent='Máy chủ: mất kết nối'; $('srv').className='chip bad'; setTimeout(connect, 2000); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if(m.t==='voiceStatus')$('voiceStatus').textContent=m.message+' · Chờ: '+m.queued;
+    if(m.t==='voicePreview'){const a=$('voiceSample');a.pause();a.src=m.url;a.volume=Math.max(0,Math.min(1,+$('voiceVolume').value/100));}
+    if(m.t==='sessionTitles'||m.t==='state')renderSessionTitleControl(m.state||m.sessionTitles);
+    if(m.t==='renderStats'){const suffix=['Đẹp','Cân bằng','Tiết kiệm'][m.quality]||'Tự động';$('renderStats').textContent='FPS overlay '+m.fps+' / mục tiêu '+m.target+' · Vẽ '+m.drawMs+'ms · '+m.players+' nhân vật · Mức '+suffix;}
+    if(m.t==='backupStatus')$('backupStatus').textContent=m.ok?'✅ Đã lưu tại live/backups/'+m.filename:'⚠ '+m.error;
+    if (m.t==='state'){fillSongTu(m.songTu);fillEncounterControl(m.encounters);fillFactionControl(m.factionWar); fillSurvivalControl(m.survival);fillLuanControl(m.luanVo);renderPvpControl(m.pvp);fillBossAuto(m.bossAuto);fillBossControl(m.boss); fillTree(m.tree);fillTreasure(m.treasure);fillForge(m.forge); fillAbyss(m.abyss); fillSettings(m.settings); renderKicked(m.kicked); renderSaved(m.saved); setTT(m.tiktok); people.clear(); for (const v of m.viewers) people.set(v.id,v); renderPeople(); }
+    else if(m.t==='songTu')fillSongTu(m.songTu);
+    else if(m.t==='encounterState')fillEncounterControl(m.encounters);
+    else if(m.t==='factionWar')fillFactionControl(m.factionWar);
+    else if(m.t==='survival')fillSurvivalControl(m.survival);
+    else if(m.t==='survivalReward')logLine('Sinh Tồn: đã chốt thưởng '+m.awards.length+' người.');
+    else if(m.t==='luanVo')fillLuanControl(m.luanVo);
+    else if(m.t==='pvpDuel')renderPvpControl(m.pvp);
+    else if(m.t==='luanVoReward')logLine('Luận Võ: đã phát thưởng cho '+m.awards.length+' đạo hữu.');
+    else if(m.t==='bossAuto')fillBossAuto(m.bossAuto);
+    else if(m.t==='saved')renderSaved(m.saved);
+    else if(m.t==='kicked')renderKicked(m.list);
+    else if(m.t==='spiritTree')fillTree(m.tree);
+    else if(m.t==='treasure')fillTreasure(m.treasure);
+    else if(m.t==='forge')fillForge(m.forge);
+    else if(m.t==='abyss')fillAbyss(m.abyss);
+    else if(m.t==='island')fillIsland(m.island);
+      else if(m.t==='boss')fillBossControl(m.boss);
+    else if(m.t==='bossJoin')logLine(m.text);
+    else if(m.t==='bossReward')logLine('Boss Thiên Kiếp: đã phát thưởng cho '+m.awards.length+' đạo hữu.');
+    else if (m.t==='logs'){ $('log').textContent=''; m.lines.forEach(logLine); }
+    else if (m.t==='log') logLine(m.line);
+    else if (m.t==='tiktok') setTT(m);
+    else if (m.t==='join'){ people.set(m.v.id,m.v); renderPeople(); }
+    else if (m.t==='leave'){ people.delete(m.id); renderPeople(); }
+    else if (m.t==='cultivation'){for(const v of m.viewers){const p=people.get(v.id);if(p)Object.assign(p,v);}renderPeople();}
+    else if(m.t==='skin'){const p=people.get(m.id);if(p)p.skin=m.skin;renderPeople();}
+    else if (m.t==='gift'){ const p=people.get(m.id); if(p){ p.coins=m.total; renderPeople(); } }
+    else if (m.t==='bots') $('btnBots').textContent = m.on ? 'Tắt đệ tử mô phỏng' : 'Bật đệ tử mô phỏng';
+  };
+}
+const bossFloorPlan=BOSS_CATALOG.map(b=>({hp:b.hp,reward:b.reward,topBonus:b.topBonus,rankBonuses:[b.topBonus,0,0,0,0]}));
+try{const stored=JSON.parse(localStorage.getItem('sectBossFloors')||'null');if(Array.isArray(stored)&&stored.length===10)for(let i=0;i<10;i++)for(const k of ['hp','reward','topBonus'])if(Number.isFinite(stored[i][k]))bossFloorPlan[i][k]=stored[i][k];}catch{}
+try{const old=JSON.parse(localStorage.getItem('sectBossFloors')||'null');if(Array.isArray(old))old.slice(0,10).forEach((v,i)=>{if(Array.isArray(v.rankBonuses)&&v.rankBonuses.length===5)bossFloorPlan[i].rankBonuses=v.rankBonuses.map(x=>Math.max(0,Math.min(10000000,Number(x)||0)));});}catch{}
+function loadFloorForm(){const b=bossFloorPlan[+$('bossFloor').value-1];$('bossHp').value=b.hp;$('bossReward').value=b.reward;$('bossTopBonus').value=b.rankBonuses?.[0]??b.topBonus;for(let i=2;i<=5;i++)$('bossRankBonus'+i).value=b.rankBonuses?.[i-1]||0;}
+function saveFloorForm(){const b=bossFloorPlan[+$('bossFloor').value-1];Object.assign(b,{hp:+$('bossHp').value,reward:+$('bossReward').value,topBonus:+$('bossTopBonus').value,rankBonuses:[+$('bossTopBonus').value,...[2,3,4,5].map(i=>+$('bossRankBonus'+i).value)]});try{localStorage.setItem('sectBossFloors',JSON.stringify(bossFloorPlan));}catch{}}
+$('bossFloor').onchange=loadFloorForm;for(const id of ['bossStoneBase','bossStoneStep','bossGiftStoneRate','bossHp','bossReward','bossTopBonus','bossRankBonus2','bossRankBonus3','bossRankBonus4','bossRankBonus5'])$(id).addEventListener('change',saveFloorForm);loadFloorForm();
+const bossTopStoneIds=["bossEventTopStone1", "bossEventTopStone2", "bossEventTopStone3", "bossEventTopStone4", "bossEventTopStone5"];
+const bossTopStoneValues=()=>bossTopStoneIds.map(id=>Number($(id).value));
+for(const id of bossTopStoneIds)$(id).addEventListener('input',()=>{$(id).dataset.dirty='1';});
+let bossView={phase:'idle',deadline:0};
+function fillBossControl(b){bossView=b||{phase:'idle',deadline:0};paintBossControl();}
+function paintBossControl(){
+ $('btnBossStart').disabled=bossView.phase!=='idle';
+ $('bossAutoAdvance').checked=true;$('btnBossApply').disabled=bossView.phase!=='countdown';for(const id of ['bossStoneBase','bossStoneStep','bossGiftStoneRate','bossHp','bossReward','bossTopBonus','bossRankBonus2','bossRankBonus3','bossRankBonus4','bossRankBonus5','bossFloor',...bossTopStoneIds,'bossTopStoneSave'])$(id).disabled=bossView.phase!=='idle';
+ $('bossStatus').textContent=bossView.phase==='countdown'?`Tầng ${bossView.floor||1} · ${bossView.bossName||'Boss'} xuất hiện sau ${Math.max(0,Math.ceil((bossView.deadline-Date.now())/1000))} giây`:bossView.phase==='result'?(bossView.outcome==='timeout'?'Hết 10 phút · Giữ thưởng các boss đã hạ':'Trận boss kết thúc · Tổng kết 10 giây rồi hiện lại bảng sân chính'):bossView.phase==='battle'?`Tầng ${bossView.floor||1} · ${bossView.bossName||'Boss'}: ${Number(bossView.hp||0).toLocaleString('vi-VN')} / ${Number(bossView.maxHp||0).toLocaleString('vi-VN')} HP`:'Chưa mở trận boss';
+}
+setInterval(paintBossControl,250);
+function bossDelayValue(){
+ const el=$('bossDelay');if(!el.reportValidity())return null;
+ const n=Number(el.value);if(!Number.isInteger(n)||n<1||n>86400)return null;
+ try{localStorage.setItem('sectBossDelay',String(n));}catch{}return n;
+}
+try{const n=Number(localStorage.getItem('sectBossDelay'));if(n>=1&&n<=86400)$('bossDelay').value=n;}catch{}
+function fillBossAuto(o){if(!o)return;const c=o.config||{};bossTopStoneIds.forEach((id,i)=>{const el=$(id),v=c.eventTopStones?.[i]??[500,400,100,100,100][i];if(el.dataset.dirty&&Number(el.value)===v)delete el.dataset.dirty;if(document.activeElement!==el&&!el.dataset.dirty)el.value=v;});for(const [id,value]of [['bossStoneBase',c.stoneBase??10],['bossStoneStep',c.stoneStep??10],['bossGiftStoneRate',c.giftStoneRate??1]])if(document.activeElement!==$(id))$(id).value=value;$('bossAutoEnabled').checked=!!c.enabled;if(document.activeElement!==$('bossEveryMin'))$('bossEveryMin').value=c.everyMin||30;if(bossView.phase==='idle'&&Array.isArray(c.floors)&&!document.activeElement?.id?.startsWith('boss')){c.floors.slice(0,10).forEach((v,i)=>{bossFloorPlan[i]={...bossFloorPlan[i],...v};});loadFloorForm();}$('bossAutoStatus').textContent=c.enabled?'✅ Tự động đã bật · '+(o.nextAt?'lượt tiếp theo lúc '+new Date(o.nextAt).toLocaleTimeString('vi-VN'):'chờ kết nối LIVE'):'Tự động đang tắt';}
+function saveBossAuto(){if(!['bossEveryMin','bossStoneBase','bossStoneStep','bossGiftStoneRate',...bossTopStoneIds].every(id=>$(id).reportValidity()))return;const seconds=bossDelayValue();if(seconds===null)return;saveFloorForm();send('bossAutoSettings',{config:{enabled:$('bossAutoEnabled').checked,everyMin:+$('bossEveryMin').value,seconds,floor:1,stoneBase:+$('bossStoneBase').value,stoneStep:+$('bossStoneStep').value,giftStoneRate:+$('bossGiftStoneRate').value,eventTopStones:bossTopStoneValues(),floors:bossFloorPlan}});}
+$('bossAutoEnabled').onchange=saveBossAuto;$('bossAutoSave').onclick=saveBossAuto;$('bossTopStoneSave').onclick=saveBossAuto;
+$('treeAutoEnabled').onchange=()=>send('treeSettings',{config:{enabled:$('treeAutoEnabled').checked}});
+$('treasureAuto').onchange=()=>send('treasureSettings',{config:{enabled:$('treasureAuto').checked}});
+$('forgeEnabled').onchange=()=>send('forgeSettings',{config:{enabled:$('forgeEnabled').checked}});
+$('btnBossStart').onclick=()=>{const seconds=bossDelayValue();if(seconds!==null){const fields=['bossStoneBase','bossStoneStep','bossGiftStoneRate','bossHp','bossReward','bossTopBonus','bossRankBonus2','bossRankBonus3','bossRankBonus4','bossRankBonus5',...bossTopStoneIds];if(fields.some(id=>!$(id).reportValidity()))return;saveFloorForm();send('bossStart',{seconds,stoneBase:+$('bossStoneBase').value,stoneStep:+$('bossStoneStep').value,giftStoneRate:+$('bossGiftStoneRate').value,eventTopStones:bossTopStoneValues(),floor:1,autoAdvance:true,floors:bossFloorPlan,hp:+$('bossHp').value,reward:+$('bossReward').value,topBonus:+$('bossTopBonus').value,rankBonuses:bossFloorPlan[+$('bossFloor').value-1].rankBonuses});}};
+$('btnThunderPreview').onclick=()=>send('bossThunderPreview',{name:$('simName').value});
+$('btnSkillPreview').onclick=()=>send('bossSkillPreview',{kind:Number($('bossSkillPreviewKind').value)||0});
+$('btnPvpDemo').onclick=()=>send('pvpDemo');
+$('btnPvpRanks').onclick=()=>send('pvpRanking');
+$('btnPvpHonor').onclick=()=>send('pvpHonor');
+$('btnPvpCancel').onclick=()=>{if(confirm('Đóng trận Tỉ Thí? Trận bị hủy sẽ không tính điểm.'))send('pvpCancel');};
+$('btnBossV5SpritePreview').onclick=()=>send('bossV5SpritePreview',{kind:Number($('bossV5SpriteKind').value)||0});
+$('btnBossApply').onclick=()=>{const seconds=bossDelayValue();if(seconds!==null)send('bossReschedule',{seconds});};$('btnBossStop').onclick=()=>send('bossStop');
+connect();
+
+$('btnConnect').onclick = () => send('connect', { uniqueId: $('uid').value });
+$('uid').onkeydown = e => { if (e.key==='Enter') send('connect', { uniqueId: $('uid').value }); };
+$('btnDisconnect').onclick = () => send('disconnect');
+$('btnOverlay').onclick = () => window.open('/live/overlay.html', 'overlay916', 'width=540,height=960');
+function saveTreeSettings(){for(const id of ['treeDuration','treeGoal','treeReward','treeEveryMin'])if(!$(id).reportValidity())return false;send('treeSettings',{config:{enabled:$('treeAutoEnabled').checked,everyMin:+$('treeEveryMin').value,durationSec:+$('treeDuration').value,goal:+$('treeGoal').value,reward:+$('treeReward').value}});return true;}
+$('btnTreeApply').onclick=saveTreeSettings;
+$('btnTreeStart').onclick=()=>{if(saveTreeSettings())send('treeStart');};
+$('btnTreeStop').onclick=()=>send('treeStop');
+$('btnCustomGift').onclick=()=>{if($('customGiftPoints').reportValidity())send('gift',{name:$('simName').value,gift:'Linh thạch',diamonds:+$('customGiftPoints').value,count:1});};
+$('btnTestHeart').onclick=()=>send('like',{name:$('simName').value,n:10});
+$('btnChat').onclick = () => send('chat', { name: $('simName').value, text: $('simText').value });
+document.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => send('gift', { name: $('simName').value, gift: b.dataset.gift, diamonds: +b.dataset.dia, count: 1 }));
+document.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => send('fill', { n: +b.dataset.fill }));
+$('btnClear').onclick = () => send('clear');
+$('btnUnkickAll').onclick = () => send('unkick');
+$('btnSaveNow').onclick = () => send('saveNow');
+$('btnBackupNow').onclick = () => send('backupNow');
+$('btnBots').onclick = () => send('bots', { on: $('btnBots').textContent.includes('Bật'), n: +$('botN').value, pace: $('botPace').value });
+document.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{$('sayText').value=b.dataset.line;});
+document.getElementById('voiceClear').onclick=()=>{$('voiceSample').pause();send('voiceClear');};
+$('voiceSample').onerror=()=>{$('voiceStatus').textContent='Không phát được mẫu giọng. Hãy tạo mẫu lại.';};
+$('voicePreview').onclick=()=>{const a=$('voiceSample');a.pause();a.removeAttribute('src');a.load();if(ws?.readyState!==1){$('voiceStatus').textContent='Máy chủ chưa kết nối';return;}$('voiceStatus').textContent='Đang yêu cầu tạo giọng thử…';send('voicePreview');};
+$('btnSay').onclick = () => send('say', { text: $('sayText').value });
+$('btnChant').onclick = () => send('chant');
+$('btnBell').onclick = () => send('bell');
+$('btnMo').onclick = () => send('mo');
+for (const k of SETTING_IDS) $(k).addEventListener('change', () => send('settings', { settings: readSettings() }));
+</script>
+
+<script>
+(()=>{
+ const cards=[...document.querySelectorAll('.grid > section.card')],logCard=[...document.querySelectorAll('body > section.card')][0];
+ const peopleCard=document.createElement('section');peopleCard.className='card';const first=cards[0],heading=[...first.children].find(el=>el.tagName==='H2'&&el.textContent.includes('Đạo hữu'));let node=heading;
+ while(node){const next=node.nextSibling;peopleCard.append(node);node=next;}first.after(peopleCard);
+ const panels={songTu:document.getElementById('songTuSettings'),encounters:document.getElementById('encounterSettings'),faction:document.getElementById('factionSettings'),survival:document.getElementById('survivalSettings'),luanVo:document.getElementById('luanVoSettings'),pvp:document.getElementById('pvpSettings'),connection:first,players:peopleCard,simulation:cards[1],sound:cards[2],boss:cards[3],tree:document.getElementById('spiritTreeSettings'),treasure:document.getElementById('treasureSettings'),conversion:cards[7],logs:logCard,spin:document.getElementById('equipmentSpinSettings'),forge:document.getElementById('forgeSettings'),abyss:document.getElementById('abyssSettings'),island:document.getElementById('islandSettings')};
+ const descriptions={songTu:'Bật/tắt, mở thủ công hoặc cài lịch Song Tu.',encounters:'Kỳ ngộ ngẫu nhiên, tự nhận tu vi và Linh Thạch khi tu luyện hoặc đánh quái.',faction:'Hai phe Tiên/Ma tranh điểm trong 5 phút, có boss chung và thưởng Linh Thạch.',survival:'Tự chọn tối đa 50 người thật, thiếu thêm bot đủ 50; vòng bo thu hẹp, mỗi người 3 lượt hồi sinh.',luanVo:'Luận Võ Toàn lực: #pk, bot bổ sung, nhánh đấu, di chuyển và kết liễu.',pvp:'Tỉ Thí 1v1 theo lời mời: #tithi @Tên, #chapnhan, #topvp. Điểm ELO mùa riêng, chống đấu lặp.',abyss:'Chiến trường tự động 5 phút, tối đa 15 quái, Boss xuất hiện sau 2 phút; nhận tu vi thật.',island:'10 đảo nổi, đạo hữu và bot săn quái + boss từng đảo; camera tự chuyển, kéo thả được.',forge:'Sân phụ 20 vị trí, lịch tự động, điểm rèn theo tim và xu, nâng 1–9 sao.',spin:'Quay Linh Thạch từ 15 xu; từ 30 xu nhận thêm trang bị theo phẩm cấp.',connection:'Kết nối phòng TikTok LIVE và mở sân chính 9:16.',players:'Theo dõi tu vi, sát thương và quản lý đạo hữu trong tiên môn.',simulation:'Thử bình luận, tim, quà và nhân vật mô phỏng.',sound:'Thiết lập giọng AI, âm thanh đột phá và giao diện sân chính.',boss:'Điều khiển tầng boss, camera, máu và phần thưởng.',tree:'Bắt đầu thủ công hoặc bật lịch tự động cho Linh Thụ Giáng Thế.',treasure:'Cài đặt rương thưởng, khởi động hoặc bật lịch tự động cho Bí Cảnh Tầm Bảo.',conversion:'Thiết lập tỷ lệ tu vi từ quà và tim, áp dụng chung mọi sân.',logs:'Theo dõi kết nối, sự kiện và trạng thái hoạt động.'};
+ const buttons=[...document.querySelectorAll('[data-panel]')];
+ function openPanel(id){if(!panels[id])id='connection';for(const [key,el] of Object.entries(panels)){if(!el)continue;el.hidden=key!==id;el.id='control-'+key;el.setAttribute('aria-label',buttons.find(b=>b.dataset.panel===key)?.textContent.trim()||key);}
+  for(const b of buttons){const active=b.dataset.panel===id;b.setAttribute('aria-controls','control-'+b.dataset.panel);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+  document.getElementById('controlPageTitle').textContent=buttons.find(b=>b.dataset.panel===id).textContent.trim();document.getElementById('controlPageHint').textContent=descriptions[id];try{localStorage.setItem('tienmon-control-panel',id);}catch{}
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.panel)));let initial='connection';try{initial=localStorage.getItem('tienmon-control-panel')||initial;}catch{}openPanel(initial);
+})();
+</script>
+<script>
+function fillAbyss(a){if(!a)return;const el=id=>document.getElementById(id),cfg=a.config||{};
+ const vals={abyssInterval:cfg.intervalMin,abyssMonsters:cfg.maxMonsters,abyssMonsterHp:cfg.monsterHp,abyssBossHp:cfg.bossHp,abyssMobReward:cfg.monsterReward,abyssBossReward:cfg.bossReward,abyssMode:cfg.bossRewardMode};
+ if(!document.activeElement?.closest('#abyssSettings')){for(const [k,v]of Object.entries(vals))if(el(k)&&v!=null)el(k).value=v;if(el('abyssAuto'))el('abyssAuto').checked=!!cfg.autoEnabled;if(el('abyssDefeatVoice'))el('abyssDefeatVoice').checked=cfg.bossDefeatVoice!==false;}
+ if(el('abyssStatus'))el('abyssStatus').textContent=a.phase==='active'?`ĐANG CHIẾN ĐẤU · ${a.players?.length||0}/50 đạo hữu · ${a.waitingCount||0} chờ · ${a.totalKills||0} quái hạ · Boss: ${a.boss?.hp??(a.bossDefeated?'Đã hạ':'Chưa xuất hiện')}`:'Sân đang nghỉ · Mở sự kiện để lấy tối đa 50 đạo hữu vào';}
+(()=>{const el=id=>document.getElementById(id),send=(t,more={})=>{if(typeof ws!=='undefined'&&ws?.readyState===1)ws.send(JSON.stringify({t:'ctl',action:t,...more}));};
+ if(!el('abyssSave'))return;
+ // Control socket protocol uses `t:ctl` and a second `cmd` field; use same dispatcher as other controls.
+ const ctl=(action,props={})=>{if(typeof ws!=='undefined'&&ws?.readyState===1)ws.send(JSON.stringify({t:'ctl',cmd:action,...props}));};
+ el('abyssSave').onclick=()=>ctl('abyssSettings',{config:{autoEnabled:el('abyssAuto').checked,intervalMin:+el('abyssInterval').value,maxMonsters:+el('abyssMonsters').value,monsterHp:+el('abyssMonsterHp').value,bossHp:+el('abyssBossHp').value,monsterReward:+el('abyssMobReward').value,bossReward:+el('abyssBossReward').value,monsterStoneReward:+el('abyssMobStoneReward').value,bossStoneReward:+el('abyssBossStoneReward').value,bossRewardMode:el('abyssMode').value,bossDefeatVoice:el('abyssDefeatVoice').checked}});
+ el('abyssStart').onclick=()=>ctl('abyssStart');el('abyssStop').onclick=()=>ctl('abyssStop');
+})();
+</script>
+<script src="/assets/sect-handbook.js"></script>
+<script>
+(()=>{const box=document.createElement('details');box.style.cssText='margin:16px;padding:16px;border:1px solid #8f7951;border-radius:10px;background:#182132;color:#fff';const summary=document.createElement('summary');summary.textContent='CẨM NANG FULL · 4 trang × 5 giây';box.append(summary);for(const page of CULTIVATION_HANDBOOK_PAGES){const h=document.createElement('h3');h.textContent=page.title;box.append(h);for(const group of page.groups){const h4=document.createElement('h4');h4.textContent=group.title;box.append(h4);for(const [cmd,desc] of group.rows){const line=document.createElement('div');line.textContent=cmd+' — '+desc;line.style.cssText='padding:4px 0;line-height:1.4';box.append(line);}}const note=document.createElement('p');note.textContent=page.note;box.append(note);}document.body.append(box);})();
+</script>
+<script>
+function fillIsland(a){if(!a)return;const el=id=>document.getElementById(id),cfg=a.config||{};
+ const vals={islandInterval:cfg.intervalMin,islandDuration:cfg.durationSec,islandMonsters:cfg.monstersPerIsland,islandBossEvery:cfg.bossEveryKills,islandBossRespawn:cfg.bossRespawnSec,islandMonsterHp:cfg.monsterHp,islandBossHp:cfg.bossHp,islandMobReward:cfg.monsterReward,islandBossReward:cfg.bossReward,islandMobStone:cfg.monsterStoneReward,islandBossStone:cfg.bossStoneReward};
+ if(!document.activeElement?.closest('#islandSettings')){for(const [k,v]of Object.entries(vals))if(el(k)&&v!=null)el(k).value=v;if(el('islandAuto'))el('islandAuto').checked=!!cfg.autoEnabled;}
+ if(el('islandStatus'))el('islandStatus').textContent=a.phase==='active'?`ĐANG DIỄN RA · ${a.players?.length||0}/${a.maxPlayers||50} đạo hữu · ${a.waitingCount||0} chờ · ${a.totalKills||0} quái hạ · ${a.bossKills||0} boss hạ · ${(a.islands||[]).filter(i=>i.boss).length} boss đang xuất hiện`:'Sự kiện đang nghỉ · Mở để đưa đạo hữu và bot ra 10 đảo';}
+(()=>{const el=id=>document.getElementById(id);if(!el('islandSave'))return;
+ const ctl=(action,props={})=>{if(typeof ws!=='undefined'&&ws?.readyState===1)ws.send(JSON.stringify({t:'ctl',cmd:action,...props}));};
+ el('islandSave').onclick=()=>ctl('islandSettings',{config:{autoEnabled:el('islandAuto').checked,intervalMin:+el('islandInterval').value,durationSec:+el('islandDuration').value,monstersPerIsland:+el('islandMonsters').value,bossEveryKills:+el('islandBossEvery').value,bossRespawnSec:+el('islandBossRespawn').value,monsterHp:+el('islandMonsterHp').value,bossHp:+el('islandBossHp').value,monsterReward:+el('islandMobReward').value,bossReward:+el('islandBossReward').value,monsterStoneReward:+el('islandMobStone').value,bossStoneReward:+el('islandBossStone').value}});
+ el('islandStart').onclick=()=>ctl('islandStart');el('islandStop').onclick=()=>ctl('islandStop');
+})();
+</script>
+</body>
+</html>
+<script>
+function fillFactionControl(s){
+ if(!s)return;const reward=s.rewards||{win:200,lose:50,draw:100,top:[100,80,60,40,20]};for(const [key,value]of [['Win',reward.win],['Lose',reward.lose],['Draw',reward.draw],...reward.top.map((v,i)=>['Top'+(i+1),v])]){const input=document.getElementById('factionReward'+key);if(document.activeElement!==input&&!input.dataset.dirty)input.value=value;}const cfg=s.config||{enabled:false,everyMin:30},auto=document.getElementById('factionAutoEnabled'),period=document.getElementById('factionEveryMin');if(document.activeElement!==auto)auto.checked=!!cfg.enabled;if(document.activeElement!==period)period.value=cfg.everyMin||30;document.getElementById('factionAutoStatus').textContent=!cfg.enabled?'Tự động đang tắt':s.phase!=='idle'?'Tự động bật · Đếm lại chu kỳ khi về sân chính':!s.live?'Tự động bật · Chờ kết nối LIVE':s.nextAt<=Date.now()?'Đến lịch · Chờ sân trống và đủ 2 người thật':'Tự động bật · Lượt kế tiếp '+new Date(s.nextAt).toLocaleTimeString('vi-VN');const camera=document.getElementById('factionCamera');if(document.activeElement!==camera)camera.value=s.cameraMode||'auto';document.getElementById('factionStatus').textContent=(s.phase==='prepare'?'Điểm danh 30s':s.phase==='battle'?'Đang đấu':s.phase==='result'?(s.outcome==='insufficient'?'Không đủ người khai chiến':'Kết quả'):'Đang nghỉ')+' · Tiên '+s.score.tien+' : '+s.score.ma+' Ma · '+s.players.length+' người · '+(s.entries||[]).length+' lượt chọn';
+ const box=document.getElementById('factionResults');box.replaceChildren();const table=document.createElement('table');table.style.width='100%';const add=(values,head=false)=>{const row=document.createElement('tr');for(const text of values){const cell=document.createElement(head?'th':'td');cell.textContent=String(text);row.append(cell);}table.append(row);};
+ add(['Hạng','Đạo hữu','Phe','Hạ / Chết','Tổng ST','Boss','LT'],true);[...s.players].sort((a,b)=>b.kills-a.kills||b.damage-a.damage||String(a.id).localeCompare(String(b.id))).forEach((p,i)=>{const award=s.awards.find(a=>a.id===p.id);add([i+1,p.name,p.team==='tien'?'Tiên':'Ma',p.kills+' / '+p.deaths,Math.round(p.damage).toLocaleString('vi-VN'),p.bossKills,award?award.amount:'—']);});box.append(table);
+}
+function saveFactionAuto(){const period=document.getElementById('factionEveryMin');if(!period.reportValidity())return;send('factionAutoSettings',{config:{enabled:document.getElementById('factionAutoEnabled').checked,everyMin:Number(period.value)}});}
+for(const key of ['Win','Lose','Draw','Top1','Top2','Top3','Top4','Top5'])document.getElementById('factionReward'+key).oninput=e=>{e.target.dataset.dirty='1';};
+document.getElementById('factionRewardSave').onclick=()=>{const keys=['Win','Lose','Draw','Top1','Top2','Top3','Top4','Top5'],inputs=keys.map(k=>document.getElementById('factionReward'+k));if(!inputs.every(i=>i.reportValidity()))return;send('factionAutoSettings',{config:{rewards:{win:Number(inputs[0].value),lose:Number(inputs[1].value),draw:Number(inputs[2].value),top:inputs.slice(3).map(i=>Number(i.value))}}});for(const i of inputs)delete i.dataset.dirty;};
+document.getElementById('factionAutoSave').onclick=saveFactionAuto;document.getElementById('factionAutoEnabled').onchange=saveFactionAuto;
+document.getElementById('factionCamera').onchange=e=>send('factionCamera',{mode:e.target.value});
+document.getElementById('factionTest').onclick=()=>send('factionTest');
+document.getElementById('factionStart').onclick=()=>send('factionStart');document.getElementById('factionStop').onclick=()=>send('factionStop');
+</script>

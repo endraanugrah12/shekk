@@ -1,0 +1,5 @@
+V13.34.2 – Thiên Cung
+Sân chính dùng ảnh ghép tĩnh 1080x1920, nguồn 2160x3840 nội suy từ ảnh AI 941x1672.
+4 lớp WebP alpha riêng trong assets/thien-cung, để chỉnh sửa sau; không tải đồng thời khi LIVE.
+Giữ sân Boss Thiên Kiếp dùng chung nền, giữ tọa độ nhân vật, cấu hình và dữ liệu.
+Chưa đo CPU/GPU thực tế trên Windows/TikTok LIVE.

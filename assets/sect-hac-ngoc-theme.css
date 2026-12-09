@@ -1,0 +1,51 @@
+/* V13.34.1 — Hắc Ngọc Thiên Cung | visual only */
+:root{--bg:#080d13;--fg:#f0f2f5;--muted:#b7cbc9;--gold:#c8a566;--gold2:#f0d49b;--panel:#0b151ced;--line:#8d7950;--card:#101d24;--card2:#1b3034}
+#stage :is(#plaque,#guide,#merit,#sectActivity,#sectCouncil,#sessionGiftBoard,.pill,#chant:not(.abyss-title),#gift){background:linear-gradient(150deg,#172d30f5,#080d13f5);border-color:#a58b55;box-shadow:0 4px 12px #0008;backdrop-filter:none}
+#stage :is(#title,#subtitle,#merit h3,#sectActivity h3,#sectCouncil h3,#gift .who,#chant h4){color:#f0d49b;text-shadow:0 2px 3px #000;font-weight:800}
+#stage #sectActivity .activity-event{background:#101e26;border-color:#455d59;box-shadow:none}
+#stage #sectActivity .activity-event.running{border-color:#c8a566;background:#24362f}
+#stage #sectActivity .activity-event .activity-time{color:#b8e6db;text-shadow:0 1px 2px #000}
+#stage #sessionGiftBoard .gift-ticker-label{background:#172d30;color:#f0d49b}
+#stage #sessionGiftBoard .gift-ticker-entry{color:#f0f2f5}
+#abyssArena :is(.ab-header,.ab-damage-top,.ab-cultivation-top,.ab-footer,.ab-help-pop,.ab-boss-honor){background:linear-gradient(150deg,#251a35f5,#0b0d17f5);border-color:#a98bc9;box-shadow:0 4px 12px #0009}
+#abyssArena :is(.ab-header h2,.ab-countdown,.ab-damage-top h3,.ab-cultivation-top h3){text-shadow:0 2px 3px #000}
+#forgeHall .forge-seat.filled{background:linear-gradient(180deg,transparent,#101c25a0);box-shadow:none}
+#forgeHall :is(.f-name,.f-level,.f-points,.forge-timer){text-shadow:0 2px 3px #000}
+#treeEvent :is(.treeHead,.treeMeter){background:linear-gradient(145deg,#173730f5,#0b151cf5);border-color:#71b7a2;box-shadow:0 4px 12px #0008}
+#treeEvent :is(h2,.treeFinish){text-shadow:0 2px 3px #000}
+#treasureEvent .tr-shell{background:linear-gradient(150deg,#202b35f5,#0b1019f5);border-color:#c8a566;box-shadow:0 4px 12px #0008}
+#treasureEvent :is(.tr-title,.tr-clock,.tr-name,.tr-secret,.tr-outcome){text-shadow:0 2px 3px #000}
+#treasureEvent .tr-card:not(.winner){background:#14212cf5;box-shadow:none}
+body.live-crowded #stage :is(#plaque,#guide,#merit,#sectActivity,#sessionGiftBoard,.pill){box-shadow:none}
+
+/* V13.34.4 — Vạn Cảnh / Ngự Giao: static artwork and compact live HUD */
+#stage #forgeHall{background:#101820 url('/assets/van-canh/forge.webp') center/100% 100% no-repeat}
+#stage #abyssArena{background:#10091c url('/assets/van-canh/abyss.webp') center/100% 100% no-repeat}
+#abyssArena::before,#abyssArena::after,#abyssArena .ab-fog-embers{animation:none!important;display:none!important}
+#forgeHall .forge-title{display:block!important;top:4%;font-size:48px;letter-spacing:2px;text-shadow:0 2px 4px #000;background:#080d13ed;border:1px solid #c8a566;border-radius:16px;padding:9px}
+#forgeHall .forge-timer{top:13%;height:5%;background:#080d13ed;border:1px solid #c8a566;border-radius:16px;font-size:45px;text-shadow:0 2px 3px #000}
+#forgeHall .forge-seats{top:44%;bottom:13%;left:3%;right:3%;gap:9px}
+#forgeHall .forge-seat,#forgeHall .forge-seat.filled{background:#0b151ce8!important;border:1px solid #a58b55!important;border-radius:13px;box-shadow:none!important;padding:6px 3px!important}
+#forgeHall .forge-seat .f-icon{height:61px;filter:none}
+#forgeHall .forge-seat .f-name{font-size:19px;padding:2px 4px;border:0;background:none}
+#forgeHall .forge-seat .f-level{font-size:19px}
+#forgeHall .forge-help{bottom:3%;width:55%;font-size:20px;box-shadow:none;background:#080d13ef}
+#stage :is(#sectCouncil,#board,#merit,#sectActivity){top:4.1%!important;height:18.8%!important;padding:5.3cqw 1.7cqw 1.1cqw!important;background:#080d13ed!important;border:1.5px solid #a58b55!important;border-radius:1.4cqw!important;box-shadow:none!important}
+#stage #sectCouncil::before,#stage :is(#board h3,#merit h3,#sectActivity h3){top:1cqw!important;font-size:2.25cqw!important;text-shadow:0 1px 2px #000!important}
+#stage :is(#sectCouncil,#board,#merit,#sectActivity)::after{top:4.2cqw;box-shadow:none}
+#stage #sectActivity .activity-event{background:#122127!important;border-color:#405951!important;box-shadow:none!important;padding:.2cqw .5cqw!important}
+#stage #sectActivity .activity-event.running{background:#2c3528!important;border-color:#c8a566!important}
+#stage #sectActivity .activity-body{gap:.35cqw!important}
+#stage #sectActivity .activity-event .activity-time{font-size:1.85cqw!important;font-variant-numeric:tabular-nums}
+#stage #sessionGiftBoard{border-radius:12px;box-shadow:none!important}
+#stage #sessionGiftBoard .gift-ticker-entry{font-size:17px}
+#stage :is(#gift,#chant){text-shadow:0 2px 4px #000!important;animation:none!important;box-shadow:none!important}
+#stage :is(#gift,#chant)::after{display:none!important}
+#treeEvent,#treasureEvent{filter:none}
+#treeEvent .treeAura,#treeEvent .treeSparkles{animation:none;opacity:.18}
+#treeEvent .treeScene img{filter:none}
+#treasureEvent .tr-chest{filter:none}
+#treasureEvent .tr-shell{padding:20px 18px;border-radius:22px}
+#treasureEvent .tr-grid{gap:10px;margin:15px 0}
+#treasureEvent .tr-card{padding:12px 5px;border-radius:14px}
+#treasureEvent .tr-title{font-size:49px}

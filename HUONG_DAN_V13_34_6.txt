@@ -1,0 +1,2 @@
+V13.34.6: FPS thích ứng theo thời gian render thực, chỉ lấy mẫu khung đã vẽ; Bí Cảnh giới hạn 24/30/45 FPS theo chế độ; cache bảng tên LRU, giữ nguyên 4x và giới hạn dung lượng theo số mục. 624/624 Node tests đạt. Chưa đo CPU/GPU/RAM hoặc kiểm thử Windows/LIVE; không đổi logic máy chủ.
+Sao lưu dữ liệu trước khi cập nhật APP.

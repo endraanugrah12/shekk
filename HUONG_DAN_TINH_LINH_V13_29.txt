@@ -1,0 +1,5 @@
+Tinh Linh Hộ Mệnh V13.29
+#tinhlinh: nhận cấp 1 (500 LT), nếu đã có thì xem chỉ số.
+#xemtinhlinh: xem. #nangtinhlinh [max]: nâng cấp. #tattinhlinh / #battinhlinh: ẩn/hiện, giữ chỉ số.
+Tốc đánh: PvP rút khoảng cách đòn; Luận Võ thêm đòn theo tích lũy; các sân nhịp cố định quy đổi thành sát thương theo nhịp như cơ chế Pháp Bảo hiện có.
+Đồ họa mặc định smooth; cấu hình đã lưu được giữ.

@@ -1,0 +1,115 @@
+TIÊN MÔN – BẢN GỌN, KHỞI ĐỘNG WINDOWS
+
+1. Giải nén toàn bộ ZIP vào một thư mục cố định, ví dụ D:\Tien-Mon. Không chạy ngay trong cửa sổ xem ZIP.
+2. Bấm đúp BAT_DAU_WINDOWS.cmd. Lần đầu cần Internet để cài thư viện. Nếu chưa có Node.js 20+, chương trình thử cài Node.js LTS bằng winget; Windows có thể hỏi quyền cài đặt. Máy không có winget thì cài Node.js LTS từ https://nodejs.org/ rồi bấm lại.
+3. Bảng điều khiển tự mở. Bấm Mở sân chính tiên môn để hiện overlay; bật âm thanh trên overlay một lần. Giữ cửa sổ máy chủ đang chạy. Muốn dừng, đóng cửa sổ máy chủ.
+4. Các lần sau bấm lại BAT_DAU_WINDOWS.cmd. Chương trình dùng lại thư viện đã cài; nếu máy chủ đã chạy thì mở lại bảng điều khiển.
+
+TÍNH NĂNG GIỮ LẠI
+- Bốn hệ chibi, màu cảnh giới, hiệu ứng bảng tên.
+- Chức vị: Tông Chủ, Phó Tông Chủ, Trưởng Lão, Đường Chủ, Hương Chủ.
+- Mười tầng boss, HP/phần thưởng/thời gian báo trước tùy chỉnh, top sát thương.
+- Bộ đòn đánh, va chạm, tuyệt kỹ mới và âm thanh bốn hệ, độ sáng đã giảm.
+- Quy đổi tu vi quà/tim chỉnh trong mục 5; bộ đếm góc trái.
+- Kết nối TikTok và các công cụ điều khiển của bản hiện tại. Không thêm lại Piper/AI sự kiện.
+
+DỌN GỌN
+Bỏ các hướng dẫn cập nhật trùng/lỗi thời, thư viện node_modules đóng sẵn và âm thanh TTS tạm. Thư viện được cài lại từ package-lock.json khi chạy lần đầu. Giữ đầy đủ hình ảnh, font, nhạc và giấy phép cần thiết. Bộ cài này chưa chứa dữ liệu tu vi của máy bạn.
+
+GIỮ DỮ LIỆU KHI NÂNG CẤP
+Nếu đã dùng bản cũ, đóng máy chủ cũ rồi sao chép live/cultivation-data.json và live/gift-conversion.json từ bản cũ sang thư mục live của bản này (nếu có) để giữ tu vi và tỷ lệ quà/tim.
+Các thiết lập lưu trong trình duyệt có thể cần nhập lại nếu cổng đổi. Khởi động mặc định thử cổng 8000, nếu bận sẽ chọn đến 8020. Chỉ chạy trên máy này (127.0.0.1).
+
+Chạy thủ công: mở CMD ở thư mục live, chạy npm ci --omit=dev rồi npm start. Sau đó mở địa chỉ máy chủ in trong cửa sổ.
+
+DANH HIỆU TOP BOSS
+Top 1–5 sát thương có huy hiệu trên đầu khi đánh boss. Sau khi hạ boss, top 5 nhận danh hiệu lưu hồ sơ và hiện trên sân chính đến khi có bảng top mới. Hủy trận không thay danh hiệu.
+Trong mục 4 chỉnh thưởng tu vi thêm riêng top 1–5 theo tầng. Tổng thưởng = thưởng tham gia + thưởng thêm top. Người ngoài top chỉ nhận thưởng tham gia nếu đã gây sát thương. Phát một lần khi hạ boss.
+
+ĐỘT PHÁ CẢNH GIỚI
+Giữ giao diện gốc đúng ZIP đính kèm. Khi tu vi chuyển sang cảnh giới mới, overlay hiện popup với đúng model hệ của đạo hữu, tên, cảnh giới và tầng. Nếu vượt nhiều cảnh một lần sẽ hiện cảnh cuối. Không bật lại mỗi lần mở tab hoặc khi tăng tầng nhỏ.
+Bảng điều khiển có mục Đột phá cảnh giới: chọn người rồi Mở màn hình cảnh giới/model để xem thử, không đổi tu vi. Popup tự đóng sau 3 giây hoặc bấm Đóng. Dữ liệu gửi tới tất cả overlay đang kết nối.
+
+Đột phá có hiệu ứng sét tím trắng đánh trực tiếp vào model nhân vật.
+
+Hai bảng xếp hạng dùng khung tím vàng mới. Thông báo boss nhỏ gọn có viền sáng và ánh quét, nhấn mạnh ở 5 giây cuối; vẫn dùng thời gian và boss đã chọn trong điều khiển.
+
+Âm thanh đột phá: sấm đánh và chuông linh lực, nhạc nền giảm khoảng 30% và tự hạ thêm trong 3 giây đột phá. Bấm bật âm thanh trên overlay trước khi sử dụng.
+
+Màn hình đột phá dùng huy hiệu ảnh của 9 cảnh giới và 4 hệ phái, tự chọn theo cảnh giới/model nhân vật. Tên, tầng và tu vi vẫn là dữ liệu thực tế.
+
+
+VIỀN CÁNH: ánh sáng theo màu cảnh giới, chuyển động cùng cánh.
+GIỌNG AI ĐỘT PHÁ: bật/tắt trong mục Đột phá cảnh giới ở bảng điều khiển. Dùng giọng AI trực tuyến Nam Minh/Hoài My, câu ngắn “Đột phá thành công!”, tạo sẵn để phát trong popup 3 giây. Bật và chờ nhật ký báo sẵn sàng; cần mạng và bấm bật âm thanh trên overlay. Lỗi mạng không ảnh hưởng popup/sấm; không dùng giọng Windows.
+
+GIỌNG AI BOSS THIÊN KIẾP: bật/tắt riêng tại bảng điều khiển, cùng khu vực âm thanh Boss. Đọc cảnh báo boss sắp tới, bắt đầu giao chiến và chiến thắng; mỗi thông báo tối đa 7 giây. Dùng giọng AI trực tuyến Nam Minh/Hoài My đã chọn, không dùng giọng Windows. Bật rồi chờ nhật ký báo sẵn sàng. Tắt là dừng câu đang đọc.
+
+Khẩu quyết và thông báo tặng quà đồng bộ khung tím vàng với thông báo Boss Thiên Kiếp, có viền phát sáng và ánh quét. Hai bảng dùng chung vị trí, tự ẩn bảng còn lại khi hiện để không chồng nhau.
+
+THIÊN MÔN CHI CHIẾN — mục 6 trong bảng điều khiển:
+- Tối đa 100 người đang có mặt lúc khai chiến tự vào sân; thiếu người sẽ tự thêm bot cho đủ 100. Không chạy cùng boss.
+- Đấu tự động, sát thương theo tu vi + cánh; bị hạ hồi sinh sau 3 giây. Không trừ tu vi khi thua.
+- Xếp theo số hạ gục, hòa xét tổng sát thương rồi số lần bị hạ. Thưởng chốt khi mở, cộng tu vi một lần khi hết giờ; hủy không thưởng. Giữ kết quả 10 giây rồi về sân chính.
+- Giọng AI bật/tắt riêng, mỗi câu tối đa 7 giây khi sắp khai chiến, bắt đầu, kết thúc. Cần mạng và bật âm thanh overlay, chờ nhật ký báo giọng sẵn sàng. Không dùng giọng Windows.
+- Tính năng PK dùng máy chủ live/server.mjs và live/overlay.html.
+
+Bot bổ sung PK: cấp cảnh giới, cánh và sát thương theo đúng tu vi người thấp nhất lúc khai chiến; sân trống mặc định Luyện Khí tầng 1. Bot chỉ thuộc trận PK, không thêm vào sân chính và không nhận/lưu tu vi thưởng. Top 5 vẫn xếp toàn bộ đấu thủ, chỉ hiển thị tên và số hạ gục.
+
+Top 1 Đệ Nhất Thiên Môn: +100 sát thương/đòn.
+Top 2 Thiên Môn Chiến Tôn: +80.
+Top 3 Vô Song Chiến Thánh: +60.
+Top 4 Phá Quân Chân Nhân: +40.
+Top 5 Thiên Môn Kiêu Hùng: +20.
+Cộng cùng sát thương cánh, áp dụng PK và boss. Lưu danh hiệu khi thoát/vào lại; chốt lại chủ nhân ở kết quả PK tiếp theo, hủy trận giữ danh hiệu cũ. Bot không nhận danh hiệu. Huy hiệu PK và boss được hiển thị tách hàng khi có cả hai.
+
+SÁT THƯƠNG TỪ TƯƠNG TÁC: 1 tim +1 sát thương/đòn, 1 xu quà +5 sát thương/đòn, cộng dồn từ tương tác mới. Tính tổng giá xu × số lượng quà; cộng cùng tu vi, cánh, danh hiệu. Lưu khi thoát/vào lại; cập nhật ngay cả trong trận PK đang chạy. Xem tổng ST tim/quà trong danh sách đạo hữu tại bảng điều khiển.
+
+HOẠT ẢNH BOSS: 10 tầng dùng 2 sprite sheet người dùng gửi. Mỗi boss chạy chuẩn bị → lấy đà → ra chiêu → hồi thế, lặp 2,66 giây, có linh lực lúc ra chiêu. Khi hạ boss dừng ở tư thế chuẩn bị; không đổi HP/thưởng/cách tính sát thương.
+
+LƯU CẢNH GIỚI QUA CÁC LẦN LIVE: tu vi, hệ, sát thương tim/quà và danh hiệu của từng đạo hữu được lưu theo ID TikTok vào live/cultivation-data.json (tự lưu mỗi 10 giây và khi tắt máy chủ bằng Ctrl+C). Lần LIVE sau, đạo hữu bình luận/tặng quà/thả tim là vào lại sân với đúng cảnh giới cũ. Có sẵn 2 bản sao lưu cùng thư mục: cultivation-data.json.bak (cập nhật mỗi phút) và cultivation-data.json.session.bak (chụp lúc mở máy chủ); file chính hỏng sẽ tự khôi phục từ các bản này. Nút "Lưu dữ liệu ngay" ở bảng điều hành lưu tức thì. Khi cập nhật bản mới, nhớ chép các file cultivation-data.json* sang thư mục live mới. Đóng cửa sổ bằng dấu X trên Windows có thể không kịp lưu vài giây cuối.
+
+ĐẤU THEO HỆ (THIÊN MÔN CHI CHIẾN): tick "Đấu theo hệ" ở mục 6 bảng điều hành để chia 4 phe Kiếm Tu · Tiên Tu · Ma Tu · Yêu Tu. Không đánh người cùng hệ. Điểm hệ = số hạ gục trung bình mỗi người (công bằng khi các hệ đông ít khác nhau); bot tự bổ sung vào hệ đang ít người nhất. Hết trận, hệ điểm cao nhất thắng và mỗi đạo hữu thật thuộc hệ đó nhận thêm số tu vi đặt ở ô "Thưởng thêm cho mỗi đạo hữu thuộc hệ thắng" (một lần, bot không nhận). Thưởng cá nhân top 1–5 và danh hiệu vẫn giữ nguyên. Bỏ tick thì đánh tự do như cũ.
+
+
+BANG 20 CANH GIOI (moi canh gioi 10 tang)
+1. Luyện Khí: 0 tu vi
+2. Trúc Cơ: 10.000 tu vi
+3. Kim Đan: 40.000 tu vi
+4. Nguyên Anh: 90.000 tu vi
+5. Hóa Thần: 160.000 tu vi
+6. Luyện Hư: 250.000 tu vi
+7. Hợp Thể: 360.000 tu vi
+8. Đại Thừa: 490.000 tu vi
+9. Độ Kiếp: 640.000 tu vi
+10. Nhân Tiên: 810.000 tu vi
+11. Địa Tiên: 1.000.000 tu vi
+12. Thiên Tiên: 1.210.000 tu vi
+13. Chân Tiên: 1.440.000 tu vi
+14. Huyền Tiên: 1.690.000 tu vi
+15. Kim Tiên: 1.960.000 tu vi
+16. Thái Ất Kim Tiên: 2.250.000 tu vi
+17. Đại La Kim Tiên: 2.560.000 tu vi
+18. Tiên Vương: 2.890.000 tu vi
+19. Tiên Hoàng: 3.240.000 tu vi
+20. Tiên Đế: 3.610.000 tu vi
+
+
+CÁNH MỚI: Luyện Khí và Trúc Cơ chưa có cánh. Cứ 2 đại cảnh giới nhận thêm 1 sao:
+1 sao: Kim Đan +100 ST
+2 sao: Hóa Thần +200 ST
+3 sao: Hợp Thể +300 ST
+4 sao: Độ Kiếp +400 ST
+5 sao: Địa Tiên +500 ST
+6 sao: Chân Tiên +600 ST
+7 sao: Kim Tiên +700 ST
+8 sao: Đại La Kim Tiên +850 ST
+9 sao: Tiên Hoàng +1000 ST
+Các cảnh giới nằm giữa và Tiên Đế giữ cấp cánh đã có. Tự trang bị theo tu vi hiện tại.
+
+
+LINH THU GIANG THE (BAN DIEU KHIEN MOI)
+- Mo menu ben trai: Linh Thu Giang The.
+- Bam Bat dau Linh Thu de mo thu cong; bam Ket thuc de huy.
+- Tich Tu dong chay va Luu thiet lap de lap lich khi LIVE da ket noi.
+- Dieu chinh chu ky phut, thoi gian, muc tieu, thuong trong muc Linh Thu.
+- Gia nhap san chinh bang binh luan tuluyen.
