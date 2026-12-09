@@ -38,15 +38,23 @@ function nextBridgeWaypoint(fromX,fromY,bossTierOrName,w=SHEKK_MAP_W,h=SHEKK_MAP
  return target;
 }
 class ShekkMapCamera{
- constructor(canvas,{mapWidth=SHEKK_MAP_W,mapHeight=SHEKK_MAP_H,viewW=1080,viewH=1460,offsetX=0,offsetY=180,minZoom,maxZoom=2.8}={}){
+ constructor(canvas,{mapWidth=SHEKK_MAP_W,mapHeight=SHEKK_MAP_H,viewW=1080,viewH=1920,offsetX=0,offsetY=0,minZoom,maxZoom=2.5}={}){
   this.canvas=canvas;this.MW=mapWidth;this.MH=mapHeight;this.W=viewW;this.H=viewH;this.ox=offsetX;this.oy=offsetY;
-  this.minZoom=minZoom??Math.min(this.W/this.MW,this.H/this.MH);this.maxZoom=maxZoom;
+  this.minZoom=minZoom??Math.max(this.W/this.MW,this.H/this.MH);this.maxZoom=maxZoom;
   this.x=this.MW*SHEKK_CENTER_SANCTUARY.nx;this.y=this.MH*SHEKK_CENTER_SANCTUARY.ny;
-  this.zoom=Math.max(this.minZoom,0.68);this.tx=this.x;this.ty=this.y;this.tz=this.zoom;
+  this.zoom=Math.max(this.minZoom,this.W/this.MW,this.H/this.MH);this.tx=this.x;this.ty=this.y;this.tz=this.zoom;
+  this.hoverLook=true;this._dragging=false;this._hoverVx=0;this._hoverVy=0;
   this._bindControls();
  }
+ setViewport(viewW,viewH,offsetX=0,offsetY=0){
+  this.W=viewW;this.H=viewH;this.ox=offsetX;this.oy=offsetY;
+  this.minZoom=Math.max(this.W/this.MW,this.H/this.MH);
+  this.tz=Math.max(this.minZoom,Math.min(this.maxZoom,this.tz));
+  this.zoom=Math.max(this.minZoom,this.zoom);
+  this.clampTarget();
+ }
  clampTarget(){
-  const hw=Math.min(this.MW/2,this.W/this.tz/2),hh=Math.min(this.MH/2,this.H/this.tz/2);
+  const hw=this.W/this.tz/2,hh=this.H/this.tz/2;
   this.tx=Math.max(hw,Math.min(this.MW-hw,this.tx));
   this.ty=Math.max(hh,Math.min(this.MH-hh,this.ty));
  }
@@ -57,20 +65,41 @@ class ShekkMapCamera{
   this.tz=nextZ;this.tx=wx-(vx-this.W/2)/nextZ;this.ty=wy-(vy-this.H/2)/nextZ;this.clampTarget();
  }
  panBy(dxScreen,dyScreen){this.tx-=dxScreen/this.tz;this.ty-=dyScreen/this.tz;this.clampTarget();}
- focusCenter(zoom=0.68){this.tx=this.MW*SHEKK_CENTER_SANCTUARY.nx;this.ty=this.MH*SHEKK_CENTER_SANCTUARY.ny;this.tz=Math.max(this.minZoom,Math.min(this.maxZoom,zoom));this.clampTarget();}
+ focusCenter(zoom){this.tx=this.MW*SHEKK_CENTER_SANCTUARY.nx;this.ty=this.MH*SHEKK_CENTER_SANCTUARY.ny;this.tz=Math.max(this.minZoom,Math.min(this.maxZoom,zoom??this.minZoom));this.clampTarget();}
  focusIsland(bossTierOrName,zoom=1.15){const pos=getBossCanvasPos(bossTierOrName,this.MW,this.MH);this.tx=pos.x;this.ty=pos.y;this.tz=Math.max(this.minZoom,Math.min(this.maxZoom,zoom));this.clampTarget();}
- update(dt=0.016){const k=1-Math.exp(-Math.max(0,dt)/0.1);this.x+=(this.tx-this.x)*k;this.y+=(this.ty-this.y)*k;this.zoom+=(this.tz-this.zoom)*k;}
+ update(dt=0.016){
+  const d=Math.max(0,Math.min(0.05,dt));
+  if(this.hoverLook&&!this._dragging&&(this._hoverVx||this._hoverVy)){
+   this.tx+=this._hoverVx*d/Math.max(0.3,this.tz);
+   this.ty+=this._hoverVy*d/Math.max(0.3,this.tz);
+   this.clampTarget();
+  }
+  const k=1-Math.exp(-d/0.1);this.x+=(this.tx-this.x)*k;this.y+=(this.ty-this.y)*k;this.zoom+=(this.tz-this.zoom)*k;
+ }
  worldToScreen(wx,wy){return{x:(wx-this.x)*this.zoom+this.ox+this.W/2,y:(wy-this.y)*this.zoom+this.oy+this.H/2};}
  screenToWorld(sx,sy){return{x:(sx-this.ox-this.W/2)/this.zoom+this.x,y:(sy-this.oy-this.H/2)/this.zoom+this.y};}
  _bindControls(){
   const el=this.canvas;if(!el||typeof el.addEventListener!=='function'||el._shekkCamBound)return;
   el._shekkCamBound=true;const pts=new Map();let lastPinch=0;
+  const host=(typeof window!=='undefined'&&window.addEventListener)?window:el;
   if(el.style){el.style.touchAction='none';el.style.cursor='grab';}
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture?.(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPinch=0;if(el.style)el.style.cursor='grabbing';});
-  el.addEventListener('pointermove',e=>{
+  const getBox=()=>el.getBoundingClientRect?.()||{left:0,top:0,width:this.W,height:this.H};
+  host.addEventListener('pointerdown',e=>{
+   if(e.target?.closest?.('button,input,select,a'))return;
+   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPinch=0;this._dragging=true;
+   if(el.style)el.style.cursor='grabbing';
+  });
+  host.addEventListener('pointermove',e=>{
+   const rect=getBox();
+   if(!this._dragging&&this.hoverLook&&rect.width>0&&rect.height>0){
+    const nx=((e.clientX-rect.left)/rect.width)*2-1;
+    const ny=((e.clientY-rect.top)/rect.height)*2-1;
+    const dead=0.25,speed=820;
+    this._hoverVx=Math.abs(nx)>dead?Math.sign(nx)*((Math.abs(nx)-dead)/(1-dead))*speed:0;
+    this._hoverVy=Math.abs(ny)>dead?Math.sign(ny)*((Math.abs(ny)-dead)/(1-dead))*speed:0;
+   }
    const p=pts.get(e.pointerId);if(!p)return;
-   const rect=el.getBoundingClientRect?.()||{left:0,top:0,width:1080,height:1920};
-   const scaleX=(el.width||1080)/(rect.width||1080);
+   const scaleX=this.W/(rect.width||this.W);
    if(pts.size===1)this.panBy((e.clientX-p.x)*scaleX,(e.clientY-p.y)*scaleX);
    p.x=e.clientX;p.y=e.clientY;
    if(pts.size===2){
@@ -79,29 +108,59 @@ class ShekkMapCamera{
     lastPinch=d;
    }
   });
-  const up=e=>{pts.delete(e.pointerId);lastPinch=0;if(el.style)el.style.cursor='grab';};
-  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
-  el.addEventListener('wheel',e=>{
+  const up=e=>{pts.delete(e.pointerId);if(!pts.size)this._dragging=false;lastPinch=0;if(el.style)el.style.cursor='grab';};
+  host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
+  host.addEventListener('mouseleave',()=>{this._hoverVx=0;this._hoverVy=0;});
+  host.addEventListener('wheel',e=>{
+   if(e.target?.closest?.('button,input,select'))return;
    e.preventDefault();
-   const rect=el.getBoundingClientRect?.()||{left:0,top:0,width:1080,height:1920};
-   const sx=(e.clientX-rect.left)*((el.width||1080)/(rect.width||1080));
-   const sy=(e.clientY-rect.top)*((el.height||1920)/(rect.height||1920));
-   this.zoomAt(e.deltaY>0?0.9:1.11,sx,sy);
+   const rect=getBox();
+   const sx=(e.clientX-rect.left)*(this.W/(rect.width||this.W));
+   const sy=(e.clientY-rect.top)*(this.H/(rect.height||this.H));
+   this.zoomAt(e.deltaY>0?0.92:1.09,sx,sy);
   },{passive:false});
-  el.addEventListener('dblclick',()=>this.focusCenter());
+  host.addEventListener('dblclick',e=>{if(!e.target?.closest?.('button,input,select'))this.focusCenter();});
  }
 }
 globalThis.SHEKK_10_ISLANDS_MAP={MAP_WIDTH:SHEKK_MAP_W,MAP_HEIGHT:SHEKK_MAP_H,CENTER_SANCTUARY:SHEKK_CENTER_SANCTUARY,BOSS_ISLANDS:SHEKK_BOSS_ISLANDS,getIslandForBoss:getShekkIslandForBoss,getBossCanvasPos,getCenterSpawnPos,nextBridgeWaypoint,ShekkMapCamera};
 
-// === HIỂN THỊ BẢN ĐỒ 4K + ZOOM/KÉO THẢ NGAY TỪ SÂN CHÍNH (overlay.html) ===
+// === HIỂN THỊ BẢN ĐỒ 4K CHUẨN ARENA2D (KHÔNG VIỀN ĐEN, KÉO/CUỘN/NHẤP ĐÚP) ===
 let shekkMainHallCam=null;
+function ensureShekkZoomControls(cam){
+ if(typeof document==='undefined'||document.getElementById('shekkZoomHud'))return;
+ const host=document.body||document.getElementById('stage');
+ if(!host)return;
+ const bar=document.createElement('div');
+ bar.id='shekkZoomHud';
+ bar.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;flex-wrap:wrap;gap:6px;background:rgba(12,18,32,0.88);border:1.5px solid #e2b04f;border-radius:12px;padding:6px 10px;box-shadow:0 4px 18px rgba(0,0,0,0.55);user-select:none;';
+ const btnStyle='background:#1f2d47;color:#ffe6a5;border:1px solid #8a6c34;border-radius:8px;padding:6px 11px;font:700 15px "TienMon VN",sans-serif;cursor:pointer;';
+ const mk=(label,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.style.cssText=btnStyle;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();fn();});return b;};
+ const lookBtn=mk(cam.hoverLook?'👁 Di chuột: BẬT':'👁 Di chuột: TẮT','Bật/tắt di chuột xem xung quanh',()=>{
+  cam.hoverLook=!cam.hoverLook;
+  if(!cam.hoverLook){cam._hoverVx=0;cam._hoverVy=0;}
+  lookBtn.textContent=cam.hoverLook?'👁 Di chuột: BẬT':'👁 Di chuột: TẮT';
+ });
+ bar.append(
+  mk('＋','Phóng to bản đồ',()=>cam.zoomAt(1.18,cam.ox+cam.W/2,cam.oy+cam.H/2)),
+  mk('－','Thu nhỏ bản đồ',()=>cam.zoomAt(0.85,cam.ox+cam.W/2,cam.oy+cam.H/2)),
+  mk('⌖','Về sân giữa',()=>cam.focusCenter()),
+  lookBtn
+ );
+ host.append(bar);
+}
 function getShekkSharedCamera(canvas){
  if(!shekkMainHallCam){
-  const targetEl=(typeof document!=='undefined'&&document.getElementById?.('stage'))||canvas;
-  shekkMainHallCam=new ShekkMapCamera(targetEl,{mapWidth:SHEKK_MAP_W,mapHeight:SHEKK_MAP_H,viewW:1080,viewH:1920,offsetX:0,offsetY:0,minZoom:0.28125,maxZoom:2.8});
-  shekkMainHallCam.focusCenter(0.89);
+  const targetEl=(typeof document!=='undefined'&&(document.getElementById?.('stage')||document.body))||canvas;
+  shekkMainHallCam=new ShekkMapCamera(targetEl,{mapWidth:SHEKK_MAP_W,mapHeight:SHEKK_MAP_H,viewW:1080,viewH:1920,offsetX:0,offsetY:0,maxZoom:2.5});
+  shekkMainHallCam.focusCenter();
+  ensureShekkZoomControls(shekkMainHallCam);
  }
  return shekkMainHallCam;
+}
+if(typeof document!=='undefined'){
+ const bootCam=()=>getShekkSharedCamera(document.getElementById('c')||document.body);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootCam);
+ else setTimeout(bootCam,0);
 }
 (function installShekkMainHallHook(){
  if(typeof CanvasRenderingContext2D==='undefined'||CanvasRenderingContext2D.prototype._shekk4kHooked)return;
@@ -109,13 +168,15 @@ function getShekkSharedCamera(canvas){
  CanvasRenderingContext2D.prototype._shekk4kHooked=true;
  CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
   try{
-   if(img&&typeof img.src==='string'&&img.src.includes('tien-mon-tien-canh-4k')&&args.length===4&&args[0]===0&&args[1]===0&&args[2]===1080&&args[3]===1920){
+   if(this.canvas&&this.canvas.id==='shekkWideBg')return origDrawImage.apply(this,[img,...args]);
+   const isHallImg=img&&typeof img.src==='string'&&img.src.includes('tien-mon-tien-canh-4k');
+   const isHallCache=img&&img._isShekkHallCache===true;
+   if(isHallImg||isHallCache){
     const mapImg=(shekk10IslandsMapImage.complete&&shekk10IslandsMapImage.naturalWidth)?shekk10IslandsMapImage:img;
     const cam=getShekkSharedCamera(this.canvas);
     cam.update(0.016);
     this.save();
     this.fillStyle='#0e1624';
-    origDrawImage.call(this,mapImg,0,0,1,1,0,0,1080,1920);
     this.fillRect(0,0,1080,1920);
     this.translate(540,960);
     this.scale(cam.zoom,cam.zoom);
@@ -205,7 +266,7 @@ function stopSectCombat(){
 function drawSectCombat(ctx,A,people,now,dt){
  const b=sectCombat;updateBossDeparture();if(!b.active)return;people=[...people].filter(v=>b.memberIds?.has(v.id));
  const perf=bossPerformanceProfile(Math.max(b.actors?.length||0,people.length||0));b.visualScale=perf.visualScale;
- if(!b._mapCam&&ctx?.canvas){const el=(typeof document!=='undefined'&&document.getElementById?.('stage'))||ctx.canvas;b._mapCam=new ShekkMapCamera(el,{mapWidth:SHEKK_MAP_W,mapHeight:SHEKK_MAP_H,viewW:1080,viewH:1460,offsetX:0,offsetY:180,minZoom:0.28125,maxZoom:2.8});}
+ if(!b._mapCam&&ctx?.canvas){const el=(typeof document!=='undefined'&&document.getElementById?.('stage'))||ctx.canvas;b._mapCam=new ShekkMapCamera(el,{mapWidth:SHEKK_MAP_W,mapHeight:SHEKK_MAP_H,viewW:1080,viewH:1460,offsetX:0,offsetY:180,maxZoom:2.5});}
  const cam=b._mapCam;if(cam)cam.update(dt);
  const bossPos=getBossCanvasPos(b.floor||b.bossName,SHEKK_MAP_W,SHEKK_MAP_H);
  const camera=bossCameraView(now);ctx.save();ctx.fillStyle='#121826';ctx.fillRect(0,0,1080,1920);ctx.beginPath();ctx.rect(0,180,1080,1460);ctx.clip();
