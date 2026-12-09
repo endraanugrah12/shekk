@@ -92,8 +92,8 @@ class ShekkMapCamera{
   host.addEventListener('pointermove',e=>{
    const rect=getBox();
    if(!this._dragging&&this.hoverLook&&rect.width>0&&rect.height>0){
-    const nx=((e.clientX-rect.left)/rect.width)*2-1;
-    const ny=((e.clientY-rect.top)/rect.height)*2-1;
+    const nx=Math.max(-1,Math.min(1,((e.clientX-rect.left)/rect.width)*2-1));
+    const ny=Math.max(-1,Math.min(1,((e.clientY-rect.top)/rect.height)*2-1));
     const dead=0.25,speed=820;
     this._hoverVx=Math.abs(nx)>dead?Math.sign(nx)*((Math.abs(nx)-dead)/(1-dead))*speed:0;
     this._hoverVy=Math.abs(ny)>dead?Math.sign(ny)*((Math.abs(ny)-dead)/(1-dead))*speed:0;
@@ -124,7 +124,7 @@ class ShekkMapCamera{
 }
 globalThis.SHEKK_10_ISLANDS_MAP={MAP_WIDTH:SHEKK_MAP_W,MAP_HEIGHT:SHEKK_MAP_H,CENTER_SANCTUARY:SHEKK_CENTER_SANCTUARY,BOSS_ISLANDS:SHEKK_BOSS_ISLANDS,getIslandForBoss:getShekkIslandForBoss,getBossCanvasPos,getCenterSpawnPos,nextBridgeWaypoint,ShekkMapCamera};
 
-// === HIỂN THỊ BẢN ĐỒ 4K CHUẨN ARENA2D (KHÔNG VIỀN ĐEN, KÉO/CUỘN/NHẤP ĐÚP) ===
+// === HIỂN THỊ BẢN ĐỒ 4K CHUẨN ARENA2D (KHÔNG MÉO 9:16, DI CHUỘT + KÉO + ZOOM) ===
 let shekkMainHallCam=null;
 function ensureShekkZoomControls(cam){
  if(typeof document==='undefined'||document.getElementById('shekkZoomHud'))return;
@@ -157,40 +157,28 @@ function getShekkSharedCamera(canvas){
  }
  return shekkMainHallCam;
 }
+function drawShekkMainMap(ctx,A,dt=0.016){
+ const mapImg=(shekk10IslandsMapImage.complete&&shekk10IslandsMapImage.naturalWidth)?shekk10IslandsMapImage:A?.hall;
+ const cam=getShekkSharedCamera(ctx.canvas);
+ cam.update(dt);
+ ctx.save();
+ ctx.fillStyle='#0e1624';
+ ctx.fillRect(0,0,1080,1920);
+ if(mapImg&&mapImg.naturalWidth){
+  ctx.translate(540,960);
+  ctx.scale(cam.zoom,cam.zoom);
+  ctx.translate(-cam.x,-cam.y);
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(mapImg,0,0,SHEKK_MAP_W,SHEKK_MAP_H);
+ }
+ ctx.restore();
+}
 if(typeof document!=='undefined'){
  const bootCam=()=>getShekkSharedCamera(document.getElementById('c')||document.body);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootCam);
  else setTimeout(bootCam,0);
 }
-(function installShekkMainHallHook(){
- if(typeof CanvasRenderingContext2D==='undefined'||CanvasRenderingContext2D.prototype._shekk4kHooked)return;
- const origDrawImage=CanvasRenderingContext2D.prototype.drawImage;
- CanvasRenderingContext2D.prototype._shekk4kHooked=true;
- CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-  try{
-   if(this.canvas&&this.canvas.id==='shekkWideBg')return origDrawImage.apply(this,[img,...args]);
-   const isHallImg=img&&typeof img.src==='string'&&img.src.includes('tien-mon-tien-canh-4k');
-   const isHallCache=img&&img._isShekkHallCache===true;
-   if(isHallImg||isHallCache){
-    const mapImg=(shekk10IslandsMapImage.complete&&shekk10IslandsMapImage.naturalWidth)?shekk10IslandsMapImage:img;
-    const cam=getShekkSharedCamera(this.canvas);
-    cam.update(0.016);
-    this.save();
-    this.fillStyle='#0e1624';
-    this.fillRect(0,0,1080,1920);
-    this.translate(540,960);
-    this.scale(cam.zoom,cam.zoom);
-    this.translate(-cam.x,-cam.y);
-    this.imageSmoothingEnabled=true;
-    this.imageSmoothingQuality='high';
-    origDrawImage.call(this,mapImg,0,0,SHEKK_MAP_W,SHEKK_MAP_H);
-    this.restore();
-    return;
-   }
-  }catch(_e){}
-  return origDrawImage.apply(this,[img,...args]);
- };
-})();
 
 const classMotionSkillAtlas=new Image();classMotionSkillAtlas.src=new URL('survival-four-skills-atlas.png',document.currentScript.src).href;
 const bossTransitionAtlas=new Image();bossTransitionAtlas.src=new URL('boss-transition-sprites.png',document.currentScript.src).href;
