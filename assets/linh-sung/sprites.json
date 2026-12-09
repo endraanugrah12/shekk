@@ -1,0 +1,100 @@
+{
+  "version": "1.0",
+  "fps": 10,
+  "origin": "center",
+  "transparent": true,
+  "animation": {
+    "idle": [
+      0,
+      7
+    ],
+    "follow": [
+      8,
+      15
+    ],
+    "prepare": [
+      16,
+      21
+    ],
+    "cast": [
+      22,
+      27
+    ],
+    "rest": [
+      28,
+      31
+    ]
+  },
+  "sheets": [
+    {
+      "name": "pet_01",
+      "frames": 32,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 8,
+      "rows": 4,
+      "spriteSheet": "pet_01.png",
+      "framesDir": "pet_01/"
+    },
+    {
+      "name": "pet_02",
+      "frames": 32,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 8,
+      "rows": 4,
+      "spriteSheet": "pet_02.png",
+      "framesDir": "pet_02/"
+    },
+    {
+      "name": "pet_03",
+      "frames": 32,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 8,
+      "rows": 4,
+      "spriteSheet": "pet_03.png",
+      "framesDir": "pet_03/"
+    },
+    {
+      "name": "pet_04",
+      "frames": 32,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 8,
+      "rows": 4,
+      "spriteSheet": "pet_04.png",
+      "framesDir": "pet_04/"
+    },
+    {
+      "name": "pet_05",
+      "frames": 32,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 8,
+      "rows": 4,
+      "spriteSheet": "pet_05.png",
+      "framesDir": "pet_05/"
+    },
+    {
+      "name": "pet_06",
+      "frames": 32,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 8,
+      "rows": 4,
+      "spriteSheet": "pet_06.png",
+      "framesDir": "pet_06/"
+    },
+    {
+      "name": "heal_common",
+      "frames": 16,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "cols": 4,
+      "rows": 4,
+      "spriteSheet": "heal_common.png",
+      "framesDir": "heal_common/"
+    }
+  ]
+}

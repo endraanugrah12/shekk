@@ -1,0 +1,25 @@
+TIÊN MÔN V13.29.44 — GỘP HẮC NGỌC AVATAR HD + LINH DỰC 19★ + THƯỞNG TẦNG
+
+BẢN NỀN: ZIP Hắc Ngọc Avatar HD FULL V13.29.41 do người dùng cung cấp.
+Giữ nguyên toàn bộ mã Hắc Ngọc, tính năng ảnh đại diện tròn TikTok và các thiết lập LIVE.
+
+CẬP NHẬT:
+- Mở rộng 30 => 40 cảnh giới, mỗi cảnh giới có 10 tầng (400 tầng).
+- Giữ nguyên công thức mốc tu vi cảnh giới 1–30, mở thêm 31–40 từ 9.000.000.
+- Mở Linh Dực từ 14★ => 19★; năm cánh mới đã có sẵn trong assets/wings/15.png đến 19.png.
+- Mốc mở cánh 15–19: 9.000.000 / 10.240.000 / 11.560.000 / 12.960.000 / 14.440.000 tu vi.
+- Tổng thưởng sát thương của cánh 15–19: 2.300 / 2.600 / 2.900 / 3.250 / 3.600.
+- Tên phẩm chất: Băng Phách Thiên Dực (Thiên), Thái Hư Kim Dực (Thánh),
+  Tử Tiêu Thần Dực (Thần), Cửu Thiên Phượng Dực (Đế), Hỗn Độn Sáng Thế Dực (Chí Tôn).
+- Cánh 19 có hào quang thất sắc nhẹ ở Balance/High, tự giới hạn khi đông người.
+- Thưởng mỗi TẦNG đã vượt: +2 Công +15 HP; Luyện Khí tầng 1 là mốc gốc.
+- 40 cảnh giới/tầng 10 tối đa +798 Công và +5.985 HP từ các tầng.
+- Sát thương và HP tính từ tổng tu vi động trên cùng SECT_EQUIPMENT.combat,
+  áp dụng đến các hoạt động dùng chung bộ chỉ số; không ghi thưởng tầng vào hồ sơ.
+- Bảng #thongtin hiển thị cấp Linh Dực, tên, phẩm chất và thưởng tầng Công/HP.
+- Bảng điều khiển có dòng Thưởng tầng Công / HP.
+- Bí Cảnh Thâm Uyên nhận đủ 40 mốc cảnh giới.
+- Tên người chơi, khung Hắc Ngọc và avatar TikTok giữ y nguyên bản ZIP tải lên.
+
+SAO LƯU dữ liệu người chơi và 7 tệp cấu hình trước khi nhập ZIP.
+Chưa chạy nghiệm thu trên máy TikTok LIVE Studio; kiểm thử phía dưới chỉ là Node.

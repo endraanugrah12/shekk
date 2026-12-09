@@ -1,0 +1,16 @@
+/* Background-only winter ambience. No per-frame layout, blur, or extra canvas. */
+#tmWinterScene{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:url('/assets/tien-mon-tien-canh-4k.jpg') center/100% 100% no-repeat;}
+#tmWinterScene[hidden],#tmWinterScene [hidden]{display:none!important}
+.tm-snow-flake{position:absolute;top:-24px;left:var(--x);color:#e4f5ff;font:var(--size)/1 Georgia,serif;opacity:var(--alpha);animation:tm-snow-fall var(--duration) linear var(--delay) infinite;}
+.tm-winter-mist{position:absolute;left:-14%;width:128%;bottom:0;height:11%;background:radial-gradient(ellipse at 25% 90%,rgba(130,213,244,.14),transparent 62%),radial-gradient(ellipse at 78% 100%,rgba(160,224,248,.12),transparent 68%);animation:tm-mist-drift 32s ease-in-out infinite alternate;}
+.tm-winter-mist.second{height:8%;background:radial-gradient(ellipse at 55% 100%,rgba(130,193,235,.10),transparent 70%);animation-duration:44s;animation-direction:alternate-reverse;}
+#tmWinterScene[data-level="high"] .tm-snow-flake:nth-child(4n){text-shadow:0 0 5px #bdeaff88}
+@keyframes tm-snow-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),1968px,0) rotate(var(--turn))}}
+@keyframes tm-mist-drift{from{transform:translate3d(-5%,0,0)}to{transform:translate3d(5%,0,0)}}
+@media(prefers-reduced-motion:reduce){.tm-snow-flake{display:none!important}.tm-winter-mist{animation:none!important}}
+
+/* Huyen Da: soft cloud banks, behind the actor canvas. */
+.tm-huyen-cloud{position:absolute;left:-28%;width:156%;top:19%;height:15%;pointer-events:none;background:radial-gradient(ellipse at 22% 55%,rgba(119,153,220,.13),transparent 53%),radial-gradient(ellipse at 66% 48%,rgba(139,115,202,.11),transparent 55%);animation:tm-cloud-drift 46s ease-in-out infinite alternate;}
+.tm-huyen-cloud.second{top:32%;height:12%;opacity:.65;animation-duration:64s;animation-direction:alternate-reverse;}
+@keyframes tm-cloud-drift{from{transform:translate3d(-12%,0,0)}to{transform:translate3d(12%,0,0)}}
+@media(prefers-reduced-motion:reduce){.tm-huyen-cloud{animation:none!important}}

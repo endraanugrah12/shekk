@@ -1,0 +1,4 @@
+@font-face{font-family:"TienMon VN";src:url("fonts/TienMonVN-Regular.ttf") format("truetype");font-weight:100 500;font-style:normal;font-display:block}
+@font-face{font-family:"TienMon VN";src:url("fonts/TienMonVN-Bold.ttf") format("truetype");font-weight:600 900;font-style:normal;font-display:block}
+:root{--display:"TienMon VN",Arial,sans-serif;--body:"TienMon VN",Arial,sans-serif}
+body,button,input,select,textarea,table,h1,h2,h3,h4,p,label,small,span,li,#log{font-family:"TienMon VN",Arial,sans-serif!important}

@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SpiritTree,treeConfig} from './spirit-tree.mjs';
+test('manual button available when automatic schedule is off',()=>{
+ const t=new SpiritTree({enabled:false,everyMin:2,durationSec:30,goal:20,reward:500});
+ t.connected('room1',1000);
+ assert.equal(t.tick(999999999).changed,false);
+ assert.equal(t.active,false);
+ assert.equal(t.start(1000),true);
+ assert.equal(t.start(1001),false);
+ assert.equal(t.stop(2000),true);
+ assert.equal(t.phase,'idle');
+ assert.equal(t.tick(999999999).changed,false);
+ assert.equal(t.stop(),false);
+});
+test('automatic schedule starts only during LIVE, waits for boss, and can be disabled',()=>{
+ const t=new SpiritTree({enabled:true,everyMin:2,durationSec:30,goal:600,reward:500});
+ assert.equal(t.tick(200000).changed,false);
+ t.connected('room1',1000);
+ assert.equal(t.nextAt,121000);
+ assert.equal(t.tick(120999,true).changed,false);
+ assert.equal(t.tick(121000,false).changed,false);
+ assert.equal(t.tick(125000,true).started,true);
+ assert.equal(t.active,true);
+ assert.equal(t.tick(155001).finished,true);
+ assert.equal(t.tick(164002).changed,true);
+ assert.equal(t.phase,'idle');
+ assert.equal(t.nextAt,284002);
+ t.configure({enabled:false},165000);
+ assert.equal(t.nextAt,0);
+ assert.equal(t.tick(500000).changed,false);
+ t.configure({enabled:true},501000);
+ assert.equal(t.nextAt,621000);
+ t.connected('',502000);
+ assert.equal(t.nextAt,0);
+ assert.equal(t.tick(900000).changed,false);
+});
+test('manual run resets automatic cycle and prevents immediate repeat',()=>{
+ const t=new SpiritTree({enabled:true,everyMin:2,durationSec:30,goal:600,reward:500});
+ t.connected('room1',1000);
+ assert.equal(t.start(5000),true);
+ assert.equal(t.nextAt,125000);
+ assert.equal(t.stop(8000),true);
+ assert.equal(t.nextAt,128000);
+ assert.equal(t.tick(127999).changed,false);
+ assert.equal(t.tick(128000).started,true);
+});
+test('chat cooldown, capped hearts/gifts, levels, one-time awards',()=>{
+ const t=new SpiritTree({enabled:true,everyMin:2,durationSec:30,goal:300,reward:500});t.start(1000);
+ assert.equal(t.contribute('a','Alpha','chat',1,1100),true);
+ assert.equal(t.contribute('a','Alpha','chat',1,1200),false);
+ assert.equal(t.contribute('a','Alpha','heart',500,1300),true);
+ assert.equal(t.contribute('a','Alpha','heart',500,1400),false);
+ assert.equal(t.contribute('b','Beta','gift',95,1500),true);
+ assert.equal(t.snapshot().level,5);
+ const outcome=t.tick(1600);assert.equal(outcome.success,true);assert.equal(outcome.awards.length,2);
+ assert.equal(t.tick(1700).awards,undefined);
+ assert.equal(t.tick(10700).changed,true);
+ assert.equal(t.phase,'idle');
+});
+test('timeout no rewards, manual mode stays idle, sanitized config',()=>{
+ const t=new SpiritTree({enabled:true,everyMin:2,durationSec:30,goal:600,reward:500});t.start(1000);
+ assert.equal(t.tick(31001).awards.length,0);
+ t.tick(41002);t.configure({enabled:false,everyMin:-1,goal:0,reward:99999999},43000);
+ assert.equal(t.nextAt,0);assert.equal(t.config.goal,20);assert.equal(t.config.reward,1000000);
+ assert.equal(t.tick(900000,true).changed,false);
+});

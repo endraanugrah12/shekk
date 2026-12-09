@@ -1,0 +1,26 @@
+{
+  "name": "Thien Phat - Boss Thien Kiep",
+  "frame_count": 30,
+  "frame_size": [
+    512,
+    768
+  ],
+  "impact_anchor": [
+    256,
+    682
+  ],
+  "animation_duration_ms": 1950,
+  "frame_duration_ms": 65,
+  "frame_format": "ThienPhat_01.png..ThienPhat_30.png",
+  "phases": {
+    "charging": "01-10",
+    "strike": "11-20",
+    "impact": "21-30"
+  },
+  "interpolated_frames": [
+    8,
+    16,
+    28
+  ],
+  "notes": "Sprite extraction from 27-frame source; 3 missing numbered frames interpolated. Anchor consistent. Not yet integrated into game."
+}

@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "auto": false,
+  "camera": false,
+  "intervalMin": 30,
+  "durationMin": 5,
+  "reward": 200,
+  "finishPoints": 500,
+  "finishStones": 200,
+  "chestLimit": 3,
+  "rewardSchema": 3
+}

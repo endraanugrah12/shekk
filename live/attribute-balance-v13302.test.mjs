@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../assets/sect-di-hoa.js';
+import '../assets/sect-linh-sung.js';
+import '../assets/sect-phap-bao.js';
+import {fullPowerStats,LuanVo} from './luan-vo.mjs';
+import {PvpDuel} from './pvp-duel.mjs';
+import {expectedHit} from './survival-ai.mjs';
+const eq=globalThis.SECT_EQUIPMENT,lt=globalThis.SECT_LINH_TRANG;
+const p={id:'a',name:'A',skin:'kiemtu',tuvi:100000,forgeLevel:9,auraLevel:10,phapBaoTier:12,diHoaStar:9,tinhLinh:{level:10},linhTrang:Object.fromEntries(lt.items.map(i=>[i.id,10]))};
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+test('MAX gear grants full 46% crit; rolls beyond the former 40% boundary',()=>{near(eq.combat(p).critChance,.46);assert.equal(eq.rollAttack(p,()=>.45).critical,true);assert.equal(eq.rollAttack(p,()=>.47).critical,false);});
+test('critical chance and multiplier cap at 80% and 500% even with extreme future bonuses',()=>{const old=globalThis.SECT_TINHLINH,oldAura=globalThis.SECT_HAOQUANG;try{globalThis.SECT_TINHLINH={bonuses:()=>({critChance:10,attack:0})};globalThis.SECT_HAOQUANG={bonuses:()=>({...oldAura.bonuses(p),critDamage:10})};assert.equal(eq.combat(p).critChance,.8);assert.equal(eq.combat(p).critMultiplier,5);}finally{globalThis.SECT_TINHLINH=old;globalThis.SECT_HAOQUANG=oldAura;}});
+test('defense cap preserves points; direct reduction is separate; AI matches defense',()=>{for(const [d,hit] of [[0,1000],[100,500],[400,200],[1000,200],[1e8,200]]){assert.equal(eq.receivedDamage(1000,d),hit);near(eq.defenseReduction(d),1-hit/1000);assert.equal(expectedHit({stats:{attack:1000}},{stats:{defense:d}}),hit);}assert.ok(fullPowerStats(p).defense>=1000);assert.equal(eq.receivedDamage(500,1000),100);});
+test('direct reduction, dodge and effective combined speed stay within limits',()=>{const b=lt.combatPB(p,{dodge:2,damageReduction:2,attackSpeed:2});assert.equal(b.dodge,.5);assert.equal(b.damageReduction,.5);assert.equal(b.attackSpeed,1);assert.equal(eq.speedMultiplier(1,1,1),2);near(eq.speedMultiplier(.08,.10,.10),1.298);assert.equal(eq.speedMultiplier(),1);});
+test('PvP snapshot matches shared gear; class dodge preserved with cap; strike limits damage',()=>{const t=Date.UTC(2026,11,1),q={...p,id:'b',name:'B',skin:'yeutu'},e=new PvpDuel({},()=>.9,t);assert.equal(e.invitePlayer(p,q,t).ok,true);assert.equal(e.accept('b',id=>id==='a'?p:q,t+100).ok,true);const [a,b]=e.fighters,s=fullPowerStats(p);near(a.stats.critChance,.46);near(a.stats.auraReduction,s.phapBao.damageReduction);near(a.stats.auraDodge,s.phapBao.dodge);near(a.stats.speedMultiplier,1.298);a.stats.attack=1000;a.stats.critChance=0;b.stats.defense=10000;b.stats.auraReduction=1;b.stats.auraDodge=1;b.hp=100000;e.random=()=>.51;e.strike(a,b,t+5000);assert.equal(e.lastHit.dodge,false);assert.equal(e.lastHit.damage,100);e.random=()=>.49;e.strike(a,b,t+5001);assert.equal(e.lastHit.dodge,true);});
+test('Luận Võ uses shared effective speed cap without extra attacks exceeding two per beat',()=>{const e=new LuanVo({},()=>.99),make=id=>({id,stats:{attack:100,defense:0,critChance:0,critMultiplier:1,phapBao:{attackSpeed:1},tinhLinh:{attackSpeed:1},diHoa:{attackSpeed:1}}});e.players.set('a',make('a'));e.players.set('b',make('b'));const fighters=['a','b'].map(id=>({id,hp:1000,maxHp:1000,stats:e.players.get(id).stats,attacks:0,criticals:0,ultimates:0,totalDamage:0}));const m={fighters,beat:0};e.attack(m,0);assert.equal(fighters[0].hp,800);assert.equal(fighters[1].hp,800);});

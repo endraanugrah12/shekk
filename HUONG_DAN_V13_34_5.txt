@@ -1,0 +1,2 @@
+V13.34.5: nâng nét atlas 4 hệ 24 khung, giới hạn lượt vẽ Boss/Bí Cảnh/Loạn Đấu, chữ bạo kích viền tối, đột phá giảm chi tiết khi đông, chuyển sân 320ms tự tắt khi đông. 621/621 Node tests đạt. Chưa kiểm thử Windows/LIVE, không đổi logic máy chủ.
+Sao lưu dữ liệu trước khi cập nhật APP.

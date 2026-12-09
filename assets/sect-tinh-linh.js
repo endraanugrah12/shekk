@@ -1,0 +1,8 @@
+// V13.29: persistent shoulder spirit. Hidden art never removes stats.
+(()=>{const costs=[0,500,1000,2000,3000,5000,7500,10000,15000,20000,30000],attack=[0,200,400,700,1000,1500,2000,2600,3300,4200,5500],crit=[0,.005,.01,.015,.02,.03,.04,.05,.06,.07,.08];
+const normalize=s=>({level:Math.max(0,Math.min(10,Math.floor(Number(s?.level)||0))),visible:s?.visible!==false});
+const bonuses=p=>{const l=normalize(p?.tinhLinh).level;return {level:l,attack:attack[l],critChance:crit[l],attackSpeed:l/100};};
+const parse=t=>/^#(tinhlinh|xemtinhlinh|nangtinhlinh(?: max)?|tattinhlinh|battinhlinh)$/i.exec(String(t).trim().replace(/\s+/g,' '))?.[1]?.toLowerCase()||null;
+const describe=s=>{s=normalize(s);const l=s.level;return `Tinh Linh ${l}/10 · Công +${attack[l]} · Bạo +${crit[l]*100}% · Tốc đánh +${l}% · ${l===10?'Tối đa':'Nâng: '+costs[l+1].toLocaleString('vi-VN')+' LT'}`;};
+function plan(s,dust,cmd){s=normalize(s);const fail=message=>({ok:false,state:s,dust,message});if(!Number.isSafeInteger(dust)||dust<0)return fail('Linh Thạch không hợp lệ.');const n={...s};let spent=0;if(cmd==='tattinhlinh'||cmd==='battinhlinh'){if(!n.level)return fail('Chưa sở hữu Tinh Linh.');n.visible=cmd==='battinhlinh';}else if(cmd==='tinhlinh'||cmd.startsWith('nangtinhlinh')){if(cmd==='tinhlinh'&&n.level)return fail(describe(n));while(n.level<10&&dust-spent>=costs[n.level+1]){spent+=costs[++n.level];if(!cmd.endsWith('max'))break;}if(!spent)return fail(n.level===10?'Đã tối đa.':'Chưa đủ Linh Thạch.');}else return fail(describe(n));return {ok:true,state:n,dust:dust-spent,message:describe(n)};}
+globalThis.SECT_TINHLINH=Object.freeze({costs,attack,crit,normalize,bonuses,parse,describe,plan});})();

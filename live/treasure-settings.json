@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "everyMin": 20,
+  "durationSec": 90,
+  "revealSec": 10,
+  "rewards": [
+    500,
+    1000,
+    2000
+  ],
+  "rewardMode": "random",
+  "totalReward": 5000,
+  "allowEmpty": true
+}

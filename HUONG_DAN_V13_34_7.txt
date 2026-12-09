@@ -1,0 +1,10 @@
+TIÊN MÔN V13.34.7 – THIÊN CUNG ĐẠI THẾ STABLE FULL
+Bản chốt kiểm thử từ V13.34.6; không thay đổi mã vận hành.
+Kết quả tại môi trường Linux / Node v22.16.0:
+- node --test *.test.mjs trong files/live: 624 đạt, 0 lỗi, 0 bỏ qua.
+- node --check: 191 tệp JS/MJS/CJS đạt.
+- 762 tệp gốc: đủ, đúng SHA-256 và kích thước theo manifest.
+- Bảo toàn 7 mục keep-existing, không bổ sung dữ liệu người chơi.
+Giới hạn: chưa chạy APP Windows, TikTok LIVE thực tế, chưa đo FPS/CPU/GPU/RAM hay thử kết nối mất mạng thực tế. Không xác nhận hết mọi lỗi.
+Hướng dẫn: sao lưu dữ liệu và cấu hình APP, dừng LIVE, đóng APP, nhập ZIP bằng updater schemaVersion 1 theo quy trình APP, khởi động lại.
+Nghiệm thu trước LIVE: kiểm tra sân chính và các sân sự kiện; #tuluyen, #thongtin, #ren, #linhtrang, #camnang; kiểm tra quà/tim, thưởng cuối sự kiện, tên và avatar; kiểm tra ngắt/kết nối lại; thử 50 nhân vật và theo dõi CPU/GPU/RAM/FPS trong ít nhất 30 phút, rồi thử phiên dài. Nếu lỗi, dừng và khôi phục bằng bản sao lưu theo quy trình APP. Không xóa dữ liệu để sửa lỗi.

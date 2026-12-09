@@ -1,0 +1,10 @@
+TIÊN MÔN V13.29.45 – BỎ TÂM BẮN ĐỎ BOSS THIÊN KIẾP
+
+- Bỏ các vòng tròn đỏ đồng tâm/khung nhắm đỏ quanh nhân vật bị Boss Thiên Kiếp chọn.
+- Vẫn giữ bảng chữ CẢNH BÁO khi Boss chuẩn bị tung kỹ năng.
+- Giữ nguyên 3 kỹ năng Boss V5, hiệu ứng sấm sét/kiếm ấn, sát thương, mục tiêu và AI né.
+- Giữ nguyên Hắc Ngọc Avatar HD, 19 Linh Dực, thưởng Công/HP theo 400 tầng và dữ liệu người chơi.
+- Không sửa thông số Boss, hệ thống LIVE hay cấu hình đang sử dụng.
+
+Đã chạy kiểm thử Node cho nhóm Boss và các hàm liên quan: 14/14 đạt.
+Chưa kiểm thử trực tiếp TikTok LIVE Studio. Sao lưu dữ liệu trước khi nhập ZIP cập nhật.

@@ -1,0 +1,2 @@
+V13.34.3 + V13.34.4: 6 nền WebP 1080x1920 nội suy, giao diện Hắc Ngọc gọn, 20 ô rèn động, nền Thiên Kiếp riêng có fallback, giữ bản đồ Loạn Đấu UHD, Linh Thụ dùng nền vườn để tránh trùng sprite, 619/619 Node tests đạt. Chưa kiểm thử APP Windows/TikTok LIVE.
+Không thay đổi logic phần thưởng, dữ liệu hay kết nối.

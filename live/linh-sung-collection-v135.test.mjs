@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const server=fs.readFileSync(new URL('./server.mjs',import.meta.url),'utf8');
+const overlay=fs.readFileSync(new URL('./overlay.html',import.meta.url),'utf8');
+const info=fs.readFileSync(new URL('../assets/sect-player-info.js',import.meta.url),'utf8');
+test('collection command is recognized before player seating guard',()=>assert.ok(server.indexOf('danhsachlinhsung')<server.indexOf('if(!viewers.has(id)')));
+test('collection event sends actual viewer profile',()=>assert.match(server,/t:'petCollection',player:pub\(v\)/));
+test('overlay routes collection to UI',()=>assert.match(overlay,/case 'petCollection': showLinhSungCollection\(m\)/));
+test('collection renderer previews six individual PNGs with ownership',()=>{assert.match(info,/for\(let i=0;i<6;i\+\+\)/);assert.match(info,/infoLinhSungImage\(id\)/);assert.match(info,/linhSungOwned/);assert.match(info,/CHƯA MỞ KHÓA/);});
+test('collection closes after 8 seconds with bounded queue',()=>{assert.match(info,/mode='petCollection'/);assert.match(info,/playerInfoState.until=Date.now\(\)\+8000/);assert.match(info,/linhSungCollectionQueue.length>=4/);});

@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "intervalMin": 30,
+  "durationSec": 180,
+  "noticeSec": 30,
+  "heartPerPoint": 10,
+  "giftRate": 10,
+  "requirements": [
+    500,
+    1500,
+    3500,
+    7000,
+    12000,
+    20000,
+    30000,
+    45000
+  ]
+}

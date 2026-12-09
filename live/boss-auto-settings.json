@@ -1,0 +1,128 @@
+{
+  "enabled": true,
+  "everyMin": 30,
+  "seconds": 5,
+  "floor": 1,
+  "floors": [
+    {
+      "hp": 10000,
+      "reward": 100,
+      "topBonus": 100,
+      "rankBonuses": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "hp": 200000,
+      "reward": 200,
+      "topBonus": 100,
+      "rankBonuses": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "hp": 300000,
+      "reward": 300,
+      "topBonus": 100,
+      "rankBonuses": [
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "hp": 400000,
+      "reward": 200,
+      "topBonus": 200,
+      "rankBonuses": [
+        200,
+        200,
+        500,
+        500,
+        500
+      ]
+    },
+    {
+      "hp": 500000,
+      "reward": 1000,
+      "topBonus": 500,
+      "rankBonuses": [
+        500,
+        500,
+        500,
+        500,
+        500
+      ]
+    },
+    {
+      "hp": 600000,
+      "reward": 1000,
+      "topBonus": 1000,
+      "rankBonuses": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ]
+    },
+    {
+      "hp": 700000,
+      "reward": 1000,
+      "topBonus": 1000,
+      "rankBonuses": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ]
+    },
+    {
+      "hp": 800000,
+      "reward": 1000,
+      "topBonus": 1000,
+      "rankBonuses": [
+        1000,
+        1000,
+        1000,
+        1000,
+        2000
+      ]
+    },
+    {
+      "hp": 900000,
+      "reward": 1000,
+      "topBonus": 1000,
+      "rankBonuses": [
+        1000,
+        1000,
+        2000,
+        2000,
+        2000
+      ]
+    },
+    {
+      "hp": 1000000,
+      "reward": 1000,
+      "topBonus": 1000,
+      "rankBonuses": [
+        1000,
+        1000,
+        2000,
+        2000,
+        2000
+      ]
+    }
+  ]
+}
